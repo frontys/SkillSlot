@@ -5,8 +5,8 @@
 }
 
 <section class="auth-card">
-    <h1>Вход в аккаунт</h1>
-    <p class="muted">Войдите, чтобы управлять записями на мастер-классы.</p>
+    <h1>Вход</h1>
+    <p class="muted">Войдите, чтобы записываться на занятия и управлять своими бронями.</p>
 
     <form method="post">
         <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
@@ -33,6 +33,6 @@
     </form>
 
     <p class="auth-footer">
-        Нет аккаунта? <a asp-page="/Account/Register">Зарегистрироваться</a>
+        Нет аккаунта? <a asp-page="/Account/Register">Создать аккаунт</a>
     </p>
 </section>

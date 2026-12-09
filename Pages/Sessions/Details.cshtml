@@ -9,11 +9,11 @@
 }
 
 <section class="section-block">
-    <a asp-page="/Sessions/Index" class="back-link">&larr; Назад к расписанию</a>
+    <a asp-page="/Sessions/Index" class="back-link">Назад к расписанию</a>
 
     <div class="detail-panel">
-        <div class="card-top">
-            <span class="category-tag">@Model.Session.Workshop.Category.Name</span>
+        <div class="detail-head">
+            <span class="catalog-category">@Model.Session.Workshop.Category.Name</span>
             @if (Model.Session.Status == SessionStatus.Cancelled)
             {
                 <span class="status-badge status-cancelled">Отменён</span>
@@ -65,7 +65,7 @@
         <div class="session-actions">
             @if (Model.Session.Status == SessionStatus.Cancelled)
             {
-                <div class="alert alert-error">Сеанс отменён организатором. Запись невозможна.</div>
+                <div class="alert alert-error">Сеанс отменён организатором. Запись закрыта.</div>
             }
             else if (isCompleted || Model.Session.Status == SessionStatus.Completed)
             {
@@ -79,7 +79,7 @@
             {
                 <a asp-page="/Account/Login"
                    asp-route-returnUrl="@($"/Sessions/Details/{Model.SessionId}")"
-                   class="btn btn-primary">Войти, чтобы записаться</a>
+                   class="btn btn-primary">Войти и записаться</a>
             }
             else
             {

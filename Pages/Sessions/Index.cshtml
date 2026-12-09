@@ -31,7 +31,7 @@
         </div>
         <div class="filter-actions">
             <button type="submit" class="btn btn-primary">Показать</button>
-            <a asp-page="/Sessions/Index" class="btn btn-secondary">Сбросить</a>
+            <a asp-page="/Sessions/Index" class="btn btn-outline">Сбросить</a>
         </div>
     </form>
 
@@ -43,7 +43,7 @@
     }
     else
     {
-        <div class="card-grid">
+        <div class="schedule-list">
             @foreach (var session in Model.Sessions)
             {
                 var bookedSeats = session.Bookings.Count(b => b.Status == BookingStatus.Active);
@@ -51,9 +51,18 @@
                 var localStart = TimeHelper.ToLocal(session.StartsAtUtc);
                 var localEnd = TimeHelper.ToLocal(session.EndsAtUtc);
 
-                <article class="card">
-                    <div class="card-top">
-                        <span class="category-tag">@session.Workshop.Category.Name</span>
+                <div class="schedule-row">
+                    <div class="schedule-when">
+                        <span class="schedule-date">@localStart.ToString("dd.MM.yyyy")</span>
+                        <span class="schedule-time">@localStart.ToString("HH:mm")–@localEnd.ToString("HH:mm")</span>
+                    </div>
+                    <div class="schedule-main">
+                        <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="schedule-title">@session.Workshop.Title</a>
+                        <span class="schedule-trainer">@session.Trainer.FullName</span>
+                    </div>
+                    <div class="schedule-room">@session.RoomName</div>
+                    <div class="schedule-seats">Свободно: <strong>@availableSeats</strong> / @session.Capacity</div>
+                    <div>
                         @if (availableSeats == 0)
                         {
                             <span class="status-badge status-full">Мест нет</span>
@@ -63,18 +72,10 @@
                             <span class="status-badge status-open">Открыт</span>
                         }
                     </div>
-                    <h3>
-                        <a asp-page="/Sessions/Details" asp-route-id="@session.Id">@session.Workshop.Title</a>
-                    </h3>
-                    <ul class="meta-list">
-                        <li><strong>Дата:</strong> @localStart.ToString("dd.MM.yyyy")</li>
-                        <li><strong>Время:</strong> @localStart.ToString("HH:mm")–@localEnd.ToString("HH:mm")</li>
-                        <li><strong>Ведущий:</strong> @session.Trainer.FullName</li>
-                        <li><strong>Аудитория:</strong> @session.RoomName</li>
-                        <li><strong>Мест:</strong> @availableSeats / @session.Capacity</li>
-                    </ul>
-                    <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="btn btn-primary">Открыть сеанс</a>
-                </article>
+                    <div>
+                        <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="btn btn-outline btn-sm">Открыть</a>
+                    </div>
+                </div>
             }
         </div>
     }

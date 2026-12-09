@@ -3,14 +3,17 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - SkillSlot</title>
+    <title>@ViewData["Title"] — SkillSlot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     <header class="site-header">
         <div class="container nav-row">
             <a asp-page="/Index" class="brand">SkillSlot</a>
-            <nav class="nav-links">
+            <nav class="nav-links" aria-label="Основная навигация">
                 <a asp-page="/Index">Главная</a>
                 <a asp-page="/Workshops/Index">Мастер-классы</a>
                 <a asp-page="/Sessions/Index">Расписание</a>
@@ -20,12 +23,12 @@
                 {
                     <span class="user-pill">@User.Identity.Name</span>
                     <form method="post" asp-page="/Account/Logout" class="inline-form">
-                        <button type="submit" class="btn btn-secondary btn-sm">Выйти</button>
+                        <button type="submit" class="btn btn-outline btn-sm">Выйти</button>
                     </form>
                 }
                 else
                 {
-                    <a asp-page="/Account/Login" class="btn btn-secondary btn-sm">Вход</a>
+                    <a asp-page="/Account/Login" class="btn btn-outline btn-sm">Войти</a>
                     <a asp-page="/Account/Register" class="btn btn-primary btn-sm">Регистрация</a>
                 }
             </div>
@@ -46,8 +49,9 @@
     </main>
 
     <footer class="site-footer">
-        <div class="container">
-            <span>SkillSlot &copy; @DateTime.Now.Year &mdash; онлайн-запись на мастер-классы</span>
+        <div class="container footer-row">
+            <span>SkillSlot &copy; @DateTime.Now.Year</span>
+            <span>Время в расписании указано по Киеву (UTC+2)</span>
         </div>
     </footer>
 

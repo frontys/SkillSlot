@@ -5,17 +5,17 @@
 }
 
 <section class="section-block">
-    <h1>Каталог мастер-классов</h1>
+    <h1>Мастер-классы</h1>
 
     <form method="get" class="filter-bar">
         <div class="filter-field">
-            <label for="searchText">Поиск по названию</label>
-            <input id="searchText" name="searchText" value="@Model.SearchText" placeholder="Например: Python" />
+            <label for="searchText">Поиск</label>
+            <input id="searchText" name="searchText" value="@Model.SearchText" placeholder="Название или тема" />
         </div>
         <div class="filter-field">
-            <label for="categoryId">Категория</label>
+            <label for="categoryId">Направление</label>
             <select id="categoryId" name="categoryId">
-                <option value="">Все категории</option>
+                <option value="">Все направления</option>
                 @foreach (var category in Model.Categories)
                 {
                     <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
@@ -24,31 +24,33 @@
         </div>
         <div class="filter-actions">
             <button type="submit" class="btn btn-primary">Найти</button>
-            <a asp-page="/Workshops/Index" class="btn btn-secondary">Сбросить</a>
+            <a asp-page="/Workshops/Index" class="btn btn-outline">Сбросить</a>
         </div>
     </form>
 
     @if (!Model.Workshops.Any())
     {
         <div class="empty-box">
-            <p>По выбранным параметрам мастер-классы не найдены.</p>
+            <p>По выбранным условиям мастер-классы не найдены.</p>
         </div>
     }
     else
     {
-        <div class="card-grid">
+        <div class="catalog-grid">
             @foreach (var workshop in Model.Workshops)
             {
-                <article class="card">
-                    <div class="card-top">
-                        <span class="category-tag">@workshop.Category.Name</span>
-                        <span class="duration-tag">@workshop.DurationMinutes мин</span>
+                <article class="catalog-item">
+                    <div class="catalog-meta">
+                        <span class="catalog-category">@workshop.Category.Name</span>
+                        <span>@workshop.DurationMinutes мин</span>
                     </div>
                     <h3>
                         <a asp-page="/Workshops/Details" asp-route-id="@workshop.Id">@workshop.Title</a>
                     </h3>
-                    <p class="card-desc">@workshop.Description</p>
-                    <a asp-page="/Workshops/Details" asp-route-id="@workshop.Id" class="btn btn-outline">Открыть описание</a>
+                    <p class="catalog-desc">@workshop.Description</p>
+                    <div>
+                        <a asp-page="/Workshops/Details" asp-route-id="@workshop.Id" class="btn btn-outline btn-sm">Открыть</a>
+                    </div>
                 </article>
             }
         </div>

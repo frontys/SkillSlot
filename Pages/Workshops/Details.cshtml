@@ -6,12 +6,12 @@
 }
 
 <section class="section-block">
-    <a asp-page="/Workshops/Index" class="back-link">&larr; Назад к каталогу</a>
+    <a asp-page="/Workshops/Index" class="back-link">Назад к каталогу</a>
 
     <div class="detail-panel">
-        <div class="card-top">
-            <span class="category-tag">@Model.Workshop.Category.Name</span>
-            <span class="duration-tag">Длительность: @Model.Workshop.DurationMinutes мин</span>
+        <div class="detail-head">
+            <span class="catalog-category">@Model.Workshop.Category.Name</span>
+            <span class="muted">Длительность: @Model.Workshop.DurationMinutes мин</span>
         </div>
         <h1>@Model.Workshop.Title</h1>
         <p class="detail-description">@Model.Workshop.Description</p>
@@ -27,7 +27,7 @@
     }
     else
     {
-        <div class="card-grid">
+        <div class="schedule-list">
             @foreach (var session in Model.UpcomingSessions)
             {
                 var bookedSeats = session.Bookings.Count(b => b.Status == BookingStatus.Active);
@@ -35,9 +35,18 @@
                 var localStart = TimeHelper.ToLocal(session.StartsAtUtc);
                 var localEnd = TimeHelper.ToLocal(session.EndsAtUtc);
 
-                <article class="card">
-                    <div class="card-top">
-                        <span><strong>@localStart.ToString("dd.MM.yyyy")</strong>, @localStart.ToString("HH:mm")–@localEnd.ToString("HH:mm")</span>
+                <div class="schedule-row">
+                    <div class="schedule-when">
+                        <span class="schedule-date">@localStart.ToString("dd.MM.yyyy")</span>
+                        <span class="schedule-time">@localStart.ToString("HH:mm")–@localEnd.ToString("HH:mm")</span>
+                    </div>
+                    <div class="schedule-main">
+                        <span class="schedule-title">@session.Trainer.FullName</span>
+                        <span class="schedule-trainer">@session.Trainer.Specialization</span>
+                    </div>
+                    <div class="schedule-room">@session.RoomName</div>
+                    <div class="schedule-seats">Свободно: <strong>@availableSeats</strong> / @session.Capacity</div>
+                    <div>
                         @if (session.Status == SessionStatus.Cancelled)
                         {
                             <span class="status-badge status-cancelled">Отменён</span>
@@ -51,13 +60,10 @@
                             <span class="status-badge status-open">Открыт</span>
                         }
                     </div>
-                    <ul class="meta-list">
-                        <li><strong>Преподаватель:</strong> @session.Trainer.FullName</li>
-                        <li><strong>Аудитория:</strong> @session.RoomName</li>
-                        <li><strong>Свободных мест:</strong> @availableSeats из @session.Capacity</li>
-                    </ul>
-                    <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="btn btn-primary">К сеансу</a>
-                </article>
+                    <div>
+                        <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="btn btn-primary btn-sm">К сеансу</a>
+                    </div>
+                </div>
             }
         </div>
     }
