@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillSlot — Онлайн-запись на мастер-классы</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav-row">
+            <a href="#top" class="brand">SkillSlot</a>
+            <nav class="nav-links">
+                <a href="#workshops">Мастер-классы</a>
+                <a href="#sessions">Расписание</a>
+                <a href="#launch">Запуск локально</a>
+            </nav>
+            <div class="nav-auth">
+                <a href="https://github.com/frontys/SkillSlot" target="_blank" rel="noopener" class="btn btn-primary btn-sm">GitHub</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="top" class="container main-content">
+        <section class="hero">
+            <span class="preview-pill">Статическая витрина (GitHub Pages)</span>
+            <h1>Онлайн-запись на мастер-классы SkillSlot</h1>
+            <p>
+                Учебный командный проект на ASP.NET Core Razor Pages, EF Core, SQLite и ASP.NET Core Identity.
+                Здесь показан интерфейс каталога и расписания; серверная авторизация, транзакционная запись и панель организатора работают при локальном запуске проекта.
+            </p>
+            <div class="hero-actions">
+                <a href="#workshops" class="btn btn-primary">Смотреть каталог</a>
+                <a href="#sessions" class="btn btn-secondary">Расписание сеансов</a>
+                <a href="https://github.com/frontys/SkillSlot" target="_blank" rel="noopener" class="btn btn-outline">Исходный код</a>
+            </div>
+        </section>
+
+        <section id="workshops" class="section-block">
+            <h2>Каталог мастер-классов</h2>
+            <div class="filter-bar">
+                <div class="filter-field">
+                    <label for="searchText">Поиск по названию</label>
+                    <input id="searchText" type="text" placeholder="Например: Python" />
+                </div>
+                <div class="filter-field">
+                    <label for="categoryFilter">Категория</label>
+                    <select id="categoryFilter">
+                        <option value="">Все категории</option>
+                        <option value="Программирование">Программирование</option>
+                        <option value="Дизайн и UI">Дизайн и UI</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button id="resetBtn" type="button" class="btn btn-secondary">Сбросить</button>
+                </div>
+            </div>
+            <div id="workshopsGrid" class="card-grid"></div>
+        </section>
+
+        <section id="sessions" class="section-block">
+            <h2>Ближайшие сеансы</h2>
+            <div id="sessionsGrid" class="card-grid"></div>
+        </section>
+
+        <section id="launch" class="section-block">
+            <div class="detail-panel">
+                <h2>Локальный запуск полной версии (ASP.NET Core + SQLite)</h2>
+                <p class="muted">GitHub Pages хостит только статический HTML/CSS/JS, поэтому полная версия с БД SQLite и Identity запускается локально:</p>
+                <pre class="code-box">git clone https://github.com/frontys/SkillSlot.git
+cd SkillSlot
+dotnet restore
+dotnet ef database update
+dotnet run</pre>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <span>SkillSlot &mdash; ASP.NET Core Razor Pages + EF Core SQLite (статическое превью на GitHub Pages)</span>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
