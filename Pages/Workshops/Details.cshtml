@@ -1,0 +1,63 @@
+@page "{id:int}"
+@using SkillSlot.Helpers
+@model SkillSlot.Pages.Workshops.DetailsModel
+@{
+    ViewData["Title"] = Model.Workshop.Title;
+}
+
+<section class="section-block">
+    <a asp-page="/Workshops/Index" class="back-link">&larr; Назад к каталогу</a>
+
+    <div class="detail-panel">
+        <div class="card-top">
+            <span class="category-tag">@Model.Workshop.Category.Name</span>
+            <span class="duration-tag">Длительность: @Model.Workshop.DurationMinutes мин</span>
+        </div>
+        <h1>@Model.Workshop.Title</h1>
+        <p class="detail-description">@Model.Workshop.Description</p>
+    </div>
+
+    <h2>Доступные сеансы</h2>
+
+    @if (!Model.UpcomingSessions.Any())
+    {
+        <div class="empty-box">
+            <p>На этот мастер-класс пока нет предстоящих сеансов.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card-grid">
+            @foreach (var session in Model.UpcomingSessions)
+            {
+                var bookedSeats = session.Bookings.Count(b => b.Status == BookingStatus.Active);
+                var availableSeats = Math.Max(0, session.Capacity - bookedSeats);
+                var localStart = TimeHelper.ToLocal(session.StartsAtUtc);
+                var localEnd = TimeHelper.ToLocal(session.EndsAtUtc);
+
+                <article class="card">
+                    <div class="card-top">
+                        <span><strong>@localStart.ToString("dd.MM.yyyy")</strong>, @localStart.ToString("HH:mm")–@localEnd.ToString("HH:mm")</span>
+                        @if (session.Status == SessionStatus.Cancelled)
+                        {
+                            <span class="status-badge status-cancelled">Отменён</span>
+                        }
+                        else if (availableSeats == 0)
+                        {
+                            <span class="status-badge status-full">Мест нет</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge status-open">Открыт</span>
+                        }
+                    </div>
+                    <ul class="meta-list">
+                        <li><strong>Преподаватель:</strong> @session.Trainer.FullName</li>
+                        <li><strong>Аудитория:</strong> @session.RoomName</li>
+                        <li><strong>Свободных мест:</strong> @availableSeats из @session.Capacity</li>
+                    </ul>
+                </article>
+            }
+        </div>
+    }
+</section>

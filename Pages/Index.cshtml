@@ -1,8 +1,50 @@
 @page
-@model IndexModel
+@model SkillSlot.Pages.IndexModel
 @{
     ViewData["Title"] = "Главная";
 }
 
-<h1>SkillSlot</h1>
-<p>Базовый каркас проекта готов к разработке.</p>
+<section class="hero">
+    <h1>Онлайн-запись на мастер-классы SkillSlot</h1>
+    <p>Выбирайте интересные направления, изучайте программы занятий и следите за расписанием.</p>
+    <div class="hero-actions">
+        <a asp-page="/Workshops/Index" class="btn btn-primary">Каталог мастер-классов</a>
+        @if (!(User.Identity?.IsAuthenticated ?? false))
+        {
+            <a asp-page="/Account/Register" class="btn btn-secondary">Создать аккаунт</a>
+        }
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="section-head">
+        <h2>Популярные мастер-классы</h2>
+        <a asp-page="/Workshops/Index" class="link-more">Весь каталог &rarr;</a>
+    </div>
+
+    @if (!Model.Workshops.Any())
+    {
+        <div class="empty-box">
+            <p>Опубликованных мастер-классов пока нет.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card-grid">
+            @foreach (var workshop in Model.Workshops)
+            {
+                <article class="card">
+                    <div class="card-top">
+                        <span class="category-tag">@workshop.Category.Name</span>
+                        <span class="duration-tag">@workshop.DurationMinutes мин</span>
+                    </div>
+                    <h3>
+                        <a asp-page="/Workshops/Details" asp-route-id="@workshop.Id">@workshop.Title</a>
+                    </h3>
+                    <p class="card-desc">@workshop.Description</p>
+                    <a asp-page="/Workshops/Details" asp-route-id="@workshop.Id" class="btn btn-outline">Подробнее</a>
+                </article>
+            }
+        </div>
+    }
+</section>

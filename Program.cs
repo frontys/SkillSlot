@@ -33,6 +33,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+builder.Services.AddScoped<IWorkshopService, WorkshopService>();
 builder.Services.AddScoped<IAdminReportService, AdminReportService>();
 
 builder.Services.AddRazorPages();

@@ -7,14 +7,49 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav>
-            <a asp-page="/Index">SkillSlot</a>
-        </nav>
+    <header class="site-header">
+        <div class="container nav-row">
+            <a asp-page="/Index" class="brand">SkillSlot</a>
+            <nav class="nav-links">
+                <a asp-page="/Index">Главная</a>
+                <a asp-page="/Workshops/Index">Мастер-классы</a>
+            </nav>
+            <div class="nav-auth">
+                @if (User.Identity?.IsAuthenticated ?? false)
+                {
+                    <span class="user-pill">@User.Identity.Name</span>
+                    <form method="post" asp-page="/Account/Logout" class="inline-form">
+                        <button type="submit" class="btn btn-secondary btn-sm">Выйти</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-page="/Account/Login" class="btn btn-secondary btn-sm">Вход</a>
+                    <a asp-page="/Account/Register" class="btn btn-primary btn-sm">Регистрация</a>
+                }
+            </div>
+        </div>
     </header>
-    <main>
+
+    <main class="container main-content">
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="alert alert-success" role="status">@successMessage</div>
+        }
+        @if (TempData["ErrorMessage"] is string errorMessage)
+        {
+            <div class="alert alert-error" role="alert">@errorMessage</div>
+        }
+
         @RenderBody()
     </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <span>SkillSlot &copy; @DateTime.Now.Year</span>
+        </div>
+    </footer>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
