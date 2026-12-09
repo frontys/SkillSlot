@@ -1,0 +1,23 @@
+@page
+@model SkillSlot.Pages.StatusCodeModel
+@{
+    ViewData["Title"] = $"Ошибка {Model.StatusCodeNumber}";
+}
+
+@if (Model.StatusCodeNumber == 404)
+{
+    <h1>404 — Страница не найдена</h1>
+    <p>Запрошенный мастер-класс, сеанс или страница не существуют.</p>
+}
+else if (Model.StatusCodeNumber == 403)
+{
+    <h1>403 — Доступ запрещён</h1>
+    <p>У вас нет прав для просмотра этой страницы или выполнения действия.</p>
+}
+else
+{
+    <h1>Ошибка @Model.StatusCodeNumber</h1>
+    <p>Не удалось обработать запрос.</p>
+}
+
+<a asp-page="/Index">Вернуться на главную</a>
