@@ -8,4 +8,7 @@ public class AdminDashboardViewModel
     public int CancelledSessionsCount { get; set; }
     public int ActiveTrainersCount { get; set; }
     public int ActiveBookingsCount { get; set; }
+    public int TotalTrainersCount { get; set; }
+    public int CompletedSessionsCount { get; set; }
+    public int CancelledBookingsCount { get; set; }
 }

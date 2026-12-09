@@ -29,7 +29,13 @@ public class AdminReportService : IAdminReportService
                 s => s.Status == SessionStatus.Cancelled),
             ActiveTrainersCount = await _dbContext.Trainers.CountAsync(t => t.IsActive),
             ActiveBookingsCount = await _dbContext.Bookings.CountAsync(
-                b => b.Status == BookingStatus.Active)
+                b => b.Status == BookingStatus.Active),
+            TotalTrainersCount = await _dbContext.Trainers.CountAsync(),
+            CompletedSessionsCount = await _dbContext.WorkshopSessions.CountAsync(
+                s => s.Status == SessionStatus.Completed
+                    || (s.Status == SessionStatus.Scheduled && s.EndsAtUtc <= nowUtc)),
+            CancelledBookingsCount = await _dbContext.Bookings.CountAsync(
+                b => b.Status == BookingStatus.Cancelled)
         };
     }
 }
