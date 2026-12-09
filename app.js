@@ -3,26 +3,25 @@ const workshops = [
         title: "Быстрый старт на Python",
         category: "Программирование",
         duration: 90,
-        description: "Разберём базовые конструкции Python, работу со списками и напишем небольшой консольный проект с нуля."
+        description: "Базовые конструкции языка, работа со списками и небольшой консольный проект за одно занятие."
     },
     {
         title: "Веб-приложения на ASP.NET Core",
         category: "Программирование",
         duration: 120,
-        description: "Познакомимся с Razor Pages, маршрутизацией, валидацией форм и подключением SQLite через EF Core."
+        description: "Razor Pages, маршрутизация, серверная валидация форм и работа с SQLite через Entity Framework Core."
     },
     {
         title: "Прототип лендинга в Figma",
         category: "Дизайн и UI",
         duration: 90,
-        description: "Создадим адаптивный макет страницы с компонентами, сеткой и базовым UI-китом за одно занятие."
+        description: "Сетка, компоненты, базовый набор стилей и адаптивный макет страницы с нуля."
     }
 ];
 
 const sessions = [
     {
         title: "Быстрый старт на Python",
-        category: "Программирование",
         date: "11.12.2026",
         time: "16:00–17:30",
         trainer: "Игорь Бондарь",
@@ -32,7 +31,6 @@ const sessions = [
     },
     {
         title: "Веб-приложения на ASP.NET Core",
-        category: "Программирование",
         date: "12.12.2026",
         time: "16:00–18:00",
         trainer: "Александр Коваленко",
@@ -42,7 +40,6 @@ const sessions = [
     },
     {
         title: "Прототип лендинга в Figma",
-        category: "Дизайн и UI",
         date: "13.12.2026",
         time: "18:00–19:30",
         trainer: "Мария Савченко",
@@ -56,7 +53,7 @@ const searchInput = document.getElementById("searchText");
 const categorySelect = document.getElementById("categoryFilter");
 const resetBtn = document.getElementById("resetBtn");
 const workshopsGrid = document.getElementById("workshopsGrid");
-const sessionsGrid = document.getElementById("sessionsGrid");
+const sessionsList = document.getElementById("sessionsList");
 
 function renderWorkshops() {
     const query = searchInput.value.trim().toLowerCase();
@@ -71,44 +68,43 @@ function renderWorkshops() {
     });
 
     if (filtered.length === 0) {
-        workshopsGrid.innerHTML = '<div class="empty-box"><p>По выбранным параметрам мастер-классы не найдены.</p></div>';
+        workshopsGrid.innerHTML = '<div class="empty-box">По выбранным условиям мастер-классы не найдены.</div>';
         return;
     }
 
     workshopsGrid.innerHTML = filtered.map(w => `
-        <article class="card">
-            <div class="card-top">
-                <span class="category-tag">${w.category}</span>
-                <span class="duration-tag">${w.duration} мин</span>
+        <article class="catalog-item">
+            <div class="catalog-meta">
+                <span class="catalog-category">${w.category}</span>
+                <span>${w.duration} мин</span>
             </div>
             <h3>${w.title}</h3>
-            <p class="card-desc">${w.description}</p>
+            <p class="catalog-desc">${w.description}</p>
         </article>
     `).join("");
 }
 
 function renderSessions() {
-    sessionsGrid.innerHTML = sessions.map(s => {
+    sessionsList.innerHTML = sessions.map(s => {
         const available = Math.max(0, s.capacity - s.booked);
         const badge = available === 0
             ? '<span class="status-badge status-full">Мест нет</span>'
             : '<span class="status-badge status-open">Открыт</span>';
 
         return `
-            <article class="card">
-                <div class="card-top">
-                    <span class="category-tag">${s.category}</span>
-                    ${badge}
+            <div class="schedule-row">
+                <div class="schedule-when">
+                    <span class="schedule-date">${s.date}</span>
+                    <span class="schedule-time">${s.time}</span>
                 </div>
-                <h3>${s.title}</h3>
-                <ul class="meta-list">
-                    <li><strong>Дата:</strong> ${s.date}</li>
-                    <li><strong>Время:</strong> ${s.time}</li>
-                    <li><strong>Ведущий:</strong> ${s.trainer}</li>
-                    <li><strong>Аудитория:</strong> ${s.room}</li>
-                    <li><strong>Свободных мест:</strong> ${available} из ${s.capacity}</li>
-                </ul>
-            </article>
+                <div class="schedule-main">
+                    <span class="schedule-title">${s.title}</span>
+                    <span class="schedule-trainer">${s.trainer}</span>
+                </div>
+                <div class="schedule-room">${s.room}</div>
+                <div class="schedule-seats">Свободно: <strong>${available}</strong> / ${s.capacity}</div>
+                <div>${badge}</div>
+            </div>
         `;
     }).join("");
 }
