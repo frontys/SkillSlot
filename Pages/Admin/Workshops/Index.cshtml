@@ -1,0 +1,55 @@
+@page
+@model SkillSlot.Pages.Admin.Workshops.IndexModel
+@{
+    ViewData["Title"] = "Мастер-классы (Админ)";
+}
+
+<section class="section-block">
+    <a asp-page="/Admin/Index" class="back-link">Назад в панель организатора</a>
+    <div class="section-head">
+        <h1>Мастер-классы</h1>
+        <a asp-page="/Admin/Workshops/Create" class="btn btn-primary btn-sm">Создать мастер-класс</a>
+    </div>
+
+    <div class="table-wrap">
+        <table class="simple-table">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Категория</th>
+                    <th>Длительность</th>
+                    <th>Статус</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var workshop in Model.Workshops)
+                {
+                    <tr>
+                        <td><strong>@workshop.Title</strong></td>
+                        <td>@workshop.Category.Name</td>
+                        <td>@workshop.DurationMinutes мин</td>
+                        <td>
+                            @if (workshop.IsPublished)
+                            {
+                                <span class="status-badge status-open">Опубликован</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-completed">Черновик</span>
+                            }
+                        </td>
+                        <td>
+                            <form method="post" asp-page-handler="TogglePublish" class="inline-form">
+                                <input type="hidden" name="id" value="@workshop.Id" />
+                                <button type="submit" class="btn btn-outline btn-sm">
+                                    @(workshop.IsPublished ? "Снять с публикации" : "Опубликовать")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

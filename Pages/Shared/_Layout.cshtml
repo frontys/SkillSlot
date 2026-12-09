@@ -17,6 +17,14 @@
                 <a asp-page="/Index">Главная</a>
                 <a asp-page="/Workshops/Index">Мастер-классы</a>
                 <a asp-page="/Sessions/Index">Расписание</a>
+                @if (User.Identity?.IsAuthenticated ?? false)
+                {
+                    <a asp-page="/MyBookings/Index">Мои записи</a>
+                }
+                @if (User.IsInRole(RoleNames.Admin))
+                {
+                    <a asp-page="/Admin/Index">Админка</a>
+                }
             </nav>
             <div class="nav-auth">
                 @if (User.Identity?.IsAuthenticated ?? false)

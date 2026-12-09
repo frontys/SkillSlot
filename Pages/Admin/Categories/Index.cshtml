@@ -1,0 +1,56 @@
+@page
+@model SkillSlot.Pages.Admin.Categories.IndexModel
+@{
+    ViewData["Title"] = "Категории";
+}
+
+<section class="section-block">
+    <a asp-page="/Admin/Index" class="back-link">Назад в панель организатора</a>
+    <h1>Категории мастер-классов</h1>
+
+    <form method="post" class="filter-bar">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <div class="filter-field">
+            <label asp-for="Name">Название (2–60)</label>
+            <input asp-for="Name" />
+            <span asp-validation-for="Name" class="field-error"></span>
+        </div>
+        <div class="filter-field">
+            <label asp-for="Description">Описание</label>
+            <input asp-for="Description" />
+            <span asp-validation-for="Description" class="field-error"></span>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Добавить</button>
+        </div>
+    </form>
+
+    <div class="table-wrap">
+        <table class="simple-table">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Описание</th>
+                    <th>Мастер-классов</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var category in Model.Categories)
+                {
+                    <tr>
+                        <td><strong>@category.Name</strong></td>
+                        <td>@(category.Description ?? "—")</td>
+                        <td>@category.Workshops.Count</td>
+                        <td>
+                            <form method="post" asp-page-handler="Delete" class="inline-form">
+                                <input type="hidden" name="id" value="@category.Id" />
+                                <button type="submit" class="btn btn-outline btn-sm">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

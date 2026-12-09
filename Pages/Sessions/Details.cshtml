@@ -71,6 +71,10 @@
             {
                 <div class="alert alert-info">Сеанс уже завершился.</div>
             }
+            else if (Model.AlreadyBooked)
+            {
+                <div class="alert alert-success">Вы уже записаны на этот сеанс. <a asp-page="/MyBookings/Index">Мои записи</a></div>
+            }
             else if (Model.AvailableSeats <= 0)
             {
                 <button type="button" class="btn btn-disabled" disabled>Мест нет</button>

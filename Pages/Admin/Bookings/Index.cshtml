@@ -1,0 +1,80 @@
+@page
+@using SkillSlot.Helpers
+@model SkillSlot.Pages.Admin.Bookings.IndexModel
+@{
+    ViewData["Title"] = "Записи (Админ)";
+}
+
+<section class="section-block">
+    <a asp-page="/Admin/Index" class="back-link">Назад в панель организатора</a>
+    <h1>Все записи</h1>
+
+    <form method="get" class="filter-bar">
+        <div class="filter-field">
+            <label for="sessionId">Сеанс</label>
+            <select id="sessionId" name="sessionId">
+                <option value="">Все сеансы</option>
+                @foreach (var session in Model.Sessions)
+                {
+                    var local = TimeHelper.ToLocal(session.StartsAtUtc);
+                    <option value="@session.Id" selected="@(Model.SessionId == session.Id)">
+                        @session.Workshop.Title (@local.ToString("dd.MM HH:mm"))
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="date">Дата (Киев)</label>
+            <input id="date" name="date" type="date" value="@(Model.Date?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Показать</button>
+            <a asp-page="/Admin/Bookings/Index" class="btn btn-outline">Сбросить</a>
+        </div>
+    </form>
+
+    @if (!Model.Bookings.Any())
+    {
+        <div class="empty-box">
+            <p>Записей по выбранным фильтрам нет.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="simple-table">
+                <thead>
+                    <tr>
+                        <th>Студент</th>
+                        <th>Email</th>
+                        <th>Мастер-класс</th>
+                        <th>Дата и время</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var booking in Model.Bookings)
+                    {
+                        var localStart = TimeHelper.ToLocal(booking.WorkshopSession.StartsAtUtc);
+                        <tr>
+                            <td><strong>@booking.User.FullName</strong></td>
+                            <td>@booking.User.Email</td>
+                            <td>@booking.WorkshopSession.Workshop.Title</td>
+                            <td>@localStart.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                @if (booking.Status == BookingStatus.Active)
+                                {
+                                    <span class="status-badge status-open">Активна</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-completed">Отменена</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

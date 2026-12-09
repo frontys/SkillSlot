@@ -257,8 +257,12 @@ a:hover {
 input[type="text"],
 input[type="email"],
 input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
 input:not([type]),
-select {
+select,
+textarea {
     width: 100%;
     padding: 9px 12px;
     border: 1px solid var(--line);
@@ -270,7 +274,8 @@ select {
 }
 
 input:focus,
-select:focus {
+select:focus,
+textarea:focus {
     background: var(--surface);
     border-color: var(--accent);
     outline: none;
@@ -653,6 +658,56 @@ select:focus {
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 10px;
+}
+
+.admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+}
+
+.simple-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.simple-table th,
+.simple-table td {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+.simple-table th {
+    background: var(--paper);
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.86rem;
+}
+
+.simple-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.actions-cell {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 @media (max-width: 900px) {

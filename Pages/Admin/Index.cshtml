@@ -1,0 +1,44 @@
+@page
+@model SkillSlot.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Панель организатора";
+}
+
+<section class="section-block">
+    <h1>Панель организатора</h1>
+
+    <div class="admin-nav">
+        <a asp-page="/Admin/Categories/Index" class="btn btn-outline btn-sm">Категории</a>
+        <a asp-page="/Admin/Workshops/Index" class="btn btn-outline btn-sm">Мастер-классы</a>
+        <a asp-page="/Admin/Trainers/Index" class="btn btn-outline btn-sm">Преподаватели</a>
+        <a asp-page="/Admin/Sessions/Index" class="btn btn-outline btn-sm">Сеансы</a>
+        <a asp-page="/Admin/Bookings/Index" class="btn btn-outline btn-sm">Записи</a>
+    </div>
+
+    <div class="session-stats">
+        <div class="stat-item">
+            <span class="stat-label">Всего мастер-классов</span>
+            <strong>@Model.Stats.TotalWorkshopsCount</strong>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Опубликовано</span>
+            <strong>@Model.Stats.PublishedWorkshopsCount</strong>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Предстоящих сеансов</span>
+            <strong>@Model.Stats.UpcomingSessionsCount</strong>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Отменённых сеансов</span>
+            <strong>@Model.Stats.CancelledSessionsCount</strong>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Активных ведущих</span>
+            <strong>@Model.Stats.ActiveTrainersCount</strong>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Активных записей</span>
+            <strong>@Model.Stats.ActiveBookingsCount</strong>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,78 @@
+@page "{id:int}"
+@using SkillSlot.Helpers
+@model SkillSlot.Pages.MyBookings.DetailsModel
+@{
+    ViewData["Title"] = "Детали записи";
+    var session = Model.Booking.WorkshopSession;
+    var localStart = TimeHelper.ToLocal(session.StartsAtUtc);
+    var localEnd = TimeHelper.ToLocal(session.EndsAtUtc);
+    var localCreated = TimeHelper.ToLocal(Model.Booking.CreatedAtUtc);
+    var isSessionCancelled = session.Status == SessionStatus.Cancelled;
+    var canCancel = Model.Booking.Status == BookingStatus.Active
+        && !isSessionCancelled
+        && (session.StartsAtUtc - DateTime.UtcNow) >= TimeSpan.FromHours(2);
+}
+
+<section class="section-block">
+    <a asp-page="/MyBookings/Index" class="back-link">Назад к моим записям</a>
+
+    <div class="detail-panel">
+        <div class="detail-head">
+            <span class="catalog-category">@session.Workshop.Category.Name</span>
+            @if (isSessionCancelled)
+            {
+                <span class="status-badge status-cancelled">Сеанс отменён</span>
+            }
+            else if (Model.Booking.Status == BookingStatus.Cancelled)
+            {
+                <span class="status-badge status-completed">Отменена</span>
+            }
+            else
+            {
+                <span class="status-badge status-open">Активна</span>
+            }
+        </div>
+
+        <h1>@session.Workshop.Title</h1>
+
+        <div class="session-stats">
+            <div class="stat-item">
+                <span class="stat-label">Дата и время (Киев)</span>
+                <strong>@localStart.ToString("dd.MM.yyyy, HH:mm")–@localEnd.ToString("HH:mm")</strong>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Преподаватель</span>
+                <strong>@session.Trainer.FullName</strong>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Аудитория</span>
+                <strong>@session.RoomName</strong>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Создана</span>
+                <strong>@localCreated.ToString("dd.MM.yyyy HH:mm")</strong>
+            </div>
+            @if (Model.Booking.CancelledAtUtc is DateTime cancelledUtc)
+            {
+                <div class="stat-item">
+                    <span class="stat-label">Отменена</span>
+                    <strong>@TimeHelper.ToLocal(cancelledUtc).ToString("dd.MM.yyyy HH:mm")</strong>
+                </div>
+            }
+        </div>
+
+        @if (Model.Booking.Status == BookingStatus.Active && !isSessionCancelled)
+        {
+            if (canCancel)
+            {
+                <form method="post" asp-page-handler="Cancel">
+                    <button type="submit" class="btn btn-outline">Отменить запись</button>
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-info">Отмена доступна не позднее чем за 2 часа до начала сеанса.</div>
+            }
+        }
+    </div>
+</section>

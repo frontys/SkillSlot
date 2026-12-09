@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using SkillSlot.Interfaces;
@@ -9,16 +10,19 @@ namespace SkillSlot.Pages.Sessions;
 public class DetailsModel : PageModel
 {
     private readonly ISessionService _sessionService;
+    private readonly IBookingService _bookingService;
 
-    public DetailsModel(ISessionService sessionService)
+    public DetailsModel(ISessionService sessionService, IBookingService bookingService)
     {
         _sessionService = sessionService;
+        _bookingService = bookingService;
     }
 
     public WorkshopSession Session { get; private set; } = null!;
     public int SessionId { get; private set; }
     public int BookedSeats { get; private set; }
     public int AvailableSeats { get; private set; }
+    public bool AlreadyBooked { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
@@ -34,19 +38,20 @@ public class DetailsModel : PageModel
 
     public async Task<IActionResult> OnPostAsync(int id)
     {
-        if (!(User.Identity?.IsAuthenticated ?? false))
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
         {
             return RedirectToPage("/Account/Login", new { returnUrl = $"/Sessions/Details/{id}" });
         }
 
-        var session = await _sessionService.GetDetailsAsync(id);
-        if (session is null)
+        var result = await _bookingService.ReserveAsync(userId, id);
+        if (result.IsSuccess)
         {
-            return NotFound();
+            TempData["SuccessMessage"] = "Вы успешно записались на сеанс.";
+            return RedirectToPage("/MyBookings/Index");
         }
 
-        PopulateViewData(session);
-        TempData["ErrorMessage"] = "Модуль бронирований (BookingService) будет подключён на следующем этапе.";
+        TempData["ErrorMessage"] = result.ErrorMessage;
         return RedirectToPage(new { id });
     }
 
@@ -56,5 +61,9 @@ public class DetailsModel : PageModel
         SessionId = session.Id;
         BookedSeats = session.Bookings.Count(b => b.Status == BookingStatus.Active);
         AvailableSeats = Math.Max(0, session.Capacity - BookedSeats);
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        AlreadyBooked = !string.IsNullOrEmpty(userId)
+            && session.Bookings.Any(b => b.UserId == userId && b.Status == BookingStatus.Active);
     }
 }

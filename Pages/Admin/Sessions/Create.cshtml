@@ -1,0 +1,61 @@
+@page
+@model SkillSlot.Pages.Admin.Sessions.CreateModel
+@{
+    ViewData["Title"] = "Создать сеанс";
+}
+
+<section class="section-block">
+    <a asp-page="/Admin/Sessions/Index" class="back-link">Назад к сеансам</a>
+
+    <div class="detail-panel">
+        <h1>Создать сеанс</h1>
+
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <div class="form-group">
+                <label asp-for="Input.WorkshopId">Мастер-класс</label>
+                <select asp-for="Input.WorkshopId">
+                    <option value="">Выберите мастер-класс</option>
+                    @foreach (var workshop in Model.Workshops)
+                    {
+                        <option value="@workshop.Id">@workshop.Title (@workshop.DurationMinutes мин)</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.WorkshopId" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.TrainerId">Преподаватель</label>
+                <select asp-for="Input.TrainerId">
+                    <option value="">Выберите преподавателя</option>
+                    @foreach (var trainer in Model.Trainers)
+                    {
+                        <option value="@trainer.Id">@trainer.FullName</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.TrainerId" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.StartsAtLocal">Начало (Киев)</label>
+                <input asp-for="Input.StartsAtLocal" type="datetime-local" />
+                <span asp-validation-for="Input.StartsAtLocal" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Capacity">Вместимость (1–30)</label>
+                <input asp-for="Input.Capacity" type="number" min="1" max="30" />
+                <span asp-validation-for="Input.Capacity" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.RoomName">Аудитория (3–80)</label>
+                <input asp-for="Input.RoomName" />
+                <span asp-validation-for="Input.RoomName" class="field-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Создать</button>
+        </form>
+    </div>
+</section>
