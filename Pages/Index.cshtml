@@ -1,4 +1,5 @@
 @page
+@using SkillSlot.Helpers
 @model SkillSlot.Pages.IndexModel
 @{
     ViewData["Title"] = "Главная";
@@ -6,43 +7,58 @@
 
 <section class="hero">
     <h1>Онлайн-запись на мастер-классы SkillSlot</h1>
-    <p>Выбирайте интересные направления, изучайте программы занятий и следите за расписанием.</p>
+    <p>Выбирайте интересные направления, следите за свободными местами в реальном времени и планируйте своё обучение.</p>
     <div class="hero-actions">
         <a asp-page="/Workshops/Index" class="btn btn-primary">Каталог мастер-классов</a>
-        @if (!(User.Identity?.IsAuthenticated ?? false))
-        {
-            <a asp-page="/Account/Register" class="btn btn-secondary">Создать аккаунт</a>
-        }
+        <a asp-page="/Sessions/Index" class="btn btn-secondary">Ближайшее расписание</a>
     </div>
 </section>
 
 <section class="section-block">
     <div class="section-head">
-        <h2>Популярные мастер-классы</h2>
-        <a asp-page="/Workshops/Index" class="link-more">Весь каталог &rarr;</a>
+        <h2>Ближайшие занятия</h2>
+        <a asp-page="/Sessions/Index" class="link-more">Все сеансы &rarr;</a>
     </div>
 
-    @if (!Model.Workshops.Any())
+    @if (!Model.UpcomingSessions.Any())
     {
         <div class="empty-box">
-            <p>Опубликованных мастер-классов пока нет.</p>
+            <p>Пока нет запланированных сеансов.</p>
         </div>
     }
     else
     {
         <div class="card-grid">
-            @foreach (var workshop in Model.Workshops)
+            @foreach (var session in Model.UpcomingSessions)
             {
+                var bookedSeats = session.Bookings.Count(b => b.Status == BookingStatus.Active);
+                var availableSeats = Math.Max(0, session.Capacity - bookedSeats);
+                var localStart = TimeHelper.ToLocal(session.StartsAtUtc);
+                var localEnd = TimeHelper.ToLocal(session.EndsAtUtc);
+
                 <article class="card">
                     <div class="card-top">
-                        <span class="category-tag">@workshop.Category.Name</span>
-                        <span class="duration-tag">@workshop.DurationMinutes мин</span>
+                        <span class="category-tag">@session.Workshop.Category.Name</span>
+                        @if (availableSeats == 0)
+                        {
+                            <span class="status-badge status-full">Мест нет</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge status-open">Открыт</span>
+                        }
                     </div>
                     <h3>
-                        <a asp-page="/Workshops/Details" asp-route-id="@workshop.Id">@workshop.Title</a>
+                        <a asp-page="/Sessions/Details" asp-route-id="@session.Id">@session.Workshop.Title</a>
                     </h3>
-                    <p class="card-desc">@workshop.Description</p>
-                    <a asp-page="/Workshops/Details" asp-route-id="@workshop.Id" class="btn btn-outline">Подробнее</a>
+                    <ul class="meta-list">
+                        <li><strong>Дата:</strong> @localStart.ToString("dd.MM.yyyy")</li>
+                        <li><strong>Время:</strong> @localStart.ToString("HH:mm")–@localEnd.ToString("HH:mm")</li>
+                        <li><strong>Ведущий:</strong> @session.Trainer.FullName</li>
+                        <li><strong>Аудитория:</strong> @session.RoomName</li>
+                        <li><strong>Свободных мест:</strong> @availableSeats из @session.Capacity</li>
+                    </ul>
+                    <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="btn btn-outline">Подробнее</a>
                 </article>
             }
         </div>

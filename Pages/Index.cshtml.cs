@@ -6,18 +6,18 @@ namespace SkillSlot.Pages;
 
 public class IndexModel : PageModel
 {
-    private readonly IWorkshopService _workshopService;
+    private readonly ISessionService _sessionService;
 
-    public IndexModel(IWorkshopService workshopService)
+    public IndexModel(ISessionService sessionService)
     {
-        _workshopService = workshopService;
+        _sessionService = sessionService;
     }
 
-    public IReadOnlyList<Workshop> Workshops { get; private set; } = [];
+    public IReadOnlyList<WorkshopSession> UpcomingSessions { get; private set; } = [];
 
     public async Task OnGetAsync()
     {
-        var items = await _workshopService.SearchAsync(null, null);
-        Workshops = items.Take(6).ToList();
+        var sessions = await _sessionService.GetUpcomingAsync(null, null);
+        UpcomingSessions = sessions.Take(6).ToList();
     }
 }

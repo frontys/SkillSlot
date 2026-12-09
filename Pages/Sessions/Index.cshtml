@@ -1,0 +1,81 @@
+@page
+@using SkillSlot.Helpers
+@model SkillSlot.Pages.Sessions.IndexModel
+@{
+    ViewData["Title"] = "Расписание сеансов";
+}
+
+<section class="section-block">
+    <h1>Расписание сеансов</h1>
+
+    <form method="get" class="filter-bar">
+        <div class="filter-field">
+            <label for="workshopId">Мастер-класс</label>
+            <select id="workshopId" name="workshopId">
+                <option value="">Все мастер-классы</option>
+                @foreach (var workshop in Model.Workshops)
+                {
+                    <option value="@workshop.Id" selected="@(Model.WorkshopId == workshop.Id)">@workshop.Title</option>
+                }
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="trainerId">Преподаватель</label>
+            <select id="trainerId" name="trainerId">
+                <option value="">Все преподаватели</option>
+                @foreach (var trainer in Model.Trainers)
+                {
+                    <option value="@trainer.Id" selected="@(Model.TrainerId == trainer.Id)">@trainer.FullName</option>
+                }
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Показать</button>
+            <a asp-page="/Sessions/Index" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </form>
+
+    @if (!Model.Sessions.Any())
+    {
+        <div class="empty-box">
+            <p>Подходящих ближайших сеансов пока нет.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card-grid">
+            @foreach (var session in Model.Sessions)
+            {
+                var bookedSeats = session.Bookings.Count(b => b.Status == BookingStatus.Active);
+                var availableSeats = Math.Max(0, session.Capacity - bookedSeats);
+                var localStart = TimeHelper.ToLocal(session.StartsAtUtc);
+                var localEnd = TimeHelper.ToLocal(session.EndsAtUtc);
+
+                <article class="card">
+                    <div class="card-top">
+                        <span class="category-tag">@session.Workshop.Category.Name</span>
+                        @if (availableSeats == 0)
+                        {
+                            <span class="status-badge status-full">Мест нет</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge status-open">Открыт</span>
+                        }
+                    </div>
+                    <h3>
+                        <a asp-page="/Sessions/Details" asp-route-id="@session.Id">@session.Workshop.Title</a>
+                    </h3>
+                    <ul class="meta-list">
+                        <li><strong>Дата:</strong> @localStart.ToString("dd.MM.yyyy")</li>
+                        <li><strong>Время:</strong> @localStart.ToString("HH:mm")–@localEnd.ToString("HH:mm")</li>
+                        <li><strong>Ведущий:</strong> @session.Trainer.FullName</li>
+                        <li><strong>Аудитория:</strong> @session.RoomName</li>
+                        <li><strong>Мест:</strong> @availableSeats / @session.Capacity</li>
+                    </ul>
+                    <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="btn btn-primary">Открыть сеанс</a>
+                </article>
+            }
+        </div>
+    }
+</section>

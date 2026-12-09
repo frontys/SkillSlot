@@ -56,6 +56,7 @@
                         <li><strong>Аудитория:</strong> @session.RoomName</li>
                         <li><strong>Свободных мест:</strong> @availableSeats из @session.Capacity</li>
                     </ul>
+                    <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="btn btn-primary">К сеансу</a>
                 </article>
             }
         </div>

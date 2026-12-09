@@ -34,6 +34,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddScoped<IWorkshopService, WorkshopService>();
+builder.Services.AddScoped<ISessionService, SessionService>();
 builder.Services.AddScoped<IAdminReportService, AdminReportService>();
 
 builder.Services.AddRazorPages();

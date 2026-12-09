@@ -1,0 +1,92 @@
+@page "{id:int}"
+@using SkillSlot.Helpers
+@model SkillSlot.Pages.Sessions.DetailsModel
+@{
+    ViewData["Title"] = Model.Session.Workshop.Title;
+    var localStart = TimeHelper.ToLocal(Model.Session.StartsAtUtc);
+    var localEnd = TimeHelper.ToLocal(Model.Session.EndsAtUtc);
+    var isCompleted = Model.Session.EndsAtUtc <= DateTime.UtcNow;
+}
+
+<section class="section-block">
+    <a asp-page="/Sessions/Index" class="back-link">&larr; Назад к расписанию</a>
+
+    <div class="detail-panel">
+        <div class="card-top">
+            <span class="category-tag">@Model.Session.Workshop.Category.Name</span>
+            @if (Model.Session.Status == SessionStatus.Cancelled)
+            {
+                <span class="status-badge status-cancelled">Отменён</span>
+            }
+            else if (isCompleted || Model.Session.Status == SessionStatus.Completed)
+            {
+                <span class="status-badge status-completed">Завершён</span>
+            }
+            else if (Model.AvailableSeats == 0)
+            {
+                <span class="status-badge status-full">Мест нет</span>
+            }
+            else
+            {
+                <span class="status-badge status-open">Открыт</span>
+            }
+        </div>
+
+        <h1>@Model.Session.Workshop.Title</h1>
+        <p class="detail-description">@Model.Session.Workshop.Description</p>
+
+        <div class="session-stats">
+            <div class="stat-item">
+                <span class="stat-label">Дата и время (Киев)</span>
+                <strong>@localStart.ToString("dd.MM.yyyy, HH:mm")–@localEnd.ToString("HH:mm")</strong>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Преподаватель</span>
+                <strong>@Model.Session.Trainer.FullName</strong>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Аудитория</span>
+                <strong>@Model.Session.RoomName</strong>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Всего мест</span>
+                <strong>@Model.Session.Capacity</strong>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Занято</span>
+                <strong>@Model.BookedSeats</strong>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Свободно</span>
+                <strong>@Model.AvailableSeats</strong>
+            </div>
+        </div>
+
+        <div class="session-actions">
+            @if (Model.Session.Status == SessionStatus.Cancelled)
+            {
+                <div class="alert alert-error">Сеанс отменён организатором. Запись невозможна.</div>
+            }
+            else if (isCompleted || Model.Session.Status == SessionStatus.Completed)
+            {
+                <div class="alert alert-info">Сеанс уже завершился.</div>
+            }
+            else if (Model.AvailableSeats <= 0)
+            {
+                <button type="button" class="btn btn-disabled" disabled>Мест нет</button>
+            }
+            else if (!(User.Identity?.IsAuthenticated ?? false))
+            {
+                <a asp-page="/Account/Login"
+                   asp-route-returnUrl="@($"/Sessions/Details/{Model.SessionId}")"
+                   class="btn btn-primary">Войти, чтобы записаться</a>
+            }
+            else
+            {
+                <form method="post">
+                    <button type="submit" class="btn btn-primary">Записаться на сеанс</button>
+                </form>
+            }
+        </div>
+    </div>
+</section>

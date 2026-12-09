@@ -13,6 +13,7 @@
             <nav class="nav-links">
                 <a asp-page="/Index">Главная</a>
                 <a asp-page="/Workshops/Index">Мастер-классы</a>
+                <a asp-page="/Sessions/Index">Расписание</a>
             </nav>
             <div class="nav-auth">
                 @if (User.Identity?.IsAuthenticated ?? false)
@@ -46,7 +47,7 @@
 
     <footer class="site-footer">
         <div class="container">
-            <span>SkillSlot &copy; @DateTime.Now.Year</span>
+            <span>SkillSlot &copy; @DateTime.Now.Year &mdash; онлайн-запись на мастер-классы</span>
         </div>
     </footer>
 
