@@ -1,4 +1,8 @@
-﻿using SkillSlot.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Sqlite;
+using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using SkillSlot.Data;
 using SkillSlot.InputModels;
 using SkillSlot.Interfaces;
 using SkillSlot.Models;
@@ -159,8 +163,7 @@ public class SessionService : ISessionService
     // Отменить сеанс организатором
     public async Task<OperationResult> CancelSessionAsync(int sessionId)
     {
-        var session = await _dbContext.WorkshopSessions
-            .FirstOrDefaultAsync(s => s.Id == sessionId);
+        var session = await _dbContext.WorkshopSessions.FirstOrDefaultAsync(s => s.Id == sessionId);
 
         if (session == null)
         {
