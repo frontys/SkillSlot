@@ -1,0 +1,14 @@
+@page
+@model SkillSlot.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Регистрация";
+}
+<h1>Регистрация</h1>
+<form method="post" class="form-card">
+    <div asp-validation-summary="All"></div>
+    <label asp-for="Input.FullName">Имя и фамилия</label><input asp-for="Input.FullName" />
+    <label asp-for="Input.Email">Email</label><input asp-for="Input.Email" />
+    <label asp-for="Input.Password">Пароль</label><input asp-for="Input.Password" type="password" />
+    <label asp-for="Input.ConfirmPassword">Повторите пароль</label><input asp-for="Input.ConfirmPassword" type="password" />
+    <button type="submit">Создать аккаунт</button>
+</form>

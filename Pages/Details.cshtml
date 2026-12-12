@@ -1,0 +1,19 @@
+@page "{id:int}"
+@model SkillSlot.Pages.Sessions.DetailsModel
+@{
+    ViewData["Title"] = "Сеанс";
+}
+@if(Model.Session is null){<h1>Сеанс не найден</h1>} else {
+<h1>@Model.Session.Workshop.Title</h1>
+<div class="card">
+<p><b>Дата:</b> @Model.Session.StartsAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</p>
+<p><b>Окончание:</b> @Model.Session.EndsAtUtc.ToLocalTime().ToString("HH:mm")</p>
+<p><b>Преподаватель:</b> @Model.Session.Trainer.FullName</p><p><b>Аудитория:</b> @Model.Session.RoomName</p>
+<p><b>Свободных мест:</b> @Model.AvailableSeats</p>
+@if(Model.Session.Status==SessionStatus.Cancelled){<p class="status status-cancelled">Отменён</p>}
+else if(User.Identity?.IsAuthenticated==true && Model.Session.StartsAtUtc>DateTime.UtcNow && Model.AvailableSeats>0){
+<form method="post"><button type="submit">Записаться</button></form>
+} else if(User.Identity?.IsAuthenticated!=true){<a class="button" asp-page="/Account/Login">Войдите, чтобы записаться</a>}
+else {<p>Запись недоступна: мест нет или сеанс уже начался.</p>}
+</div>
+}
