@@ -1,7 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Sqlite;
-using Microsoft.EntityFrameworkCore.Design;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using SkillSlot.Data;
 using SkillSlot.InputModels;
 using SkillSlot.Interfaces;
@@ -132,17 +129,30 @@ public class SessionService : ISessionService
 
         DateTime newEndUtc = newStartUtc.AddMinutes(workshop.DurationMinutes);
 
-        bool hasOverlap = await _dbContext.WorkshopSessions.AnyAsync(existing =>
+
+        bool hasTrainerOverlap = await _dbContext.WorkshopSessions.AnyAsync(existing =>
             existing.TrainerId == inputModel.TrainerId &&
             existing.Status == SessionStatus.Scheduled &&
             newStartUtc < existing.EndsAtUtc &&
             existing.StartsAtUtc < newEndUtc);
 
-        if (hasOverlap)
+        if (hasTrainerOverlap)
         {
             return Fail("У преподавателя уже есть пересекающееся занятие в это время.");
         }
 
+        var normalizedRoomName = roomName.ToLower();
+
+        bool hasRoomOverlap = await _dbContext.WorkshopSessions.AnyAsync(existing =>
+            existing.Status == SessionStatus.Scheduled &&
+            existing.RoomName.ToLower() == normalizedRoomName &&
+            newStartUtc < existing.EndsAtUtc &&
+            existing.StartsAtUtc < newEndUtc);
+
+        if (hasRoomOverlap)
+        {
+            return Fail($"Аудитория «{roomName}» уже занята в это время.");
+        }
         var session = new WorkshopSession
         {
             WorkshopId = inputModel.WorkshopId,
@@ -163,7 +173,9 @@ public class SessionService : ISessionService
     // Отменить сеанс организатором
     public async Task<OperationResult> CancelSessionAsync(int sessionId)
     {
-        var session = await _dbContext.WorkshopSessions.FirstOrDefaultAsync(s => s.Id == sessionId);
+        var session = await _dbContext.WorkshopSessions
+        .Include(s => s.Bookings.Where(b => b.Status == BookingStatus.Active))
+        .FirstOrDefaultAsync(s => s.Id == sessionId);
 
         if (session == null)
         {
@@ -181,6 +193,10 @@ public class SessionService : ISessionService
         }
 
         session.Status = SessionStatus.Cancelled;
+        foreach (var booking in session.Bookings)
+        {
+            booking.Status = BookingStatus.Cancelled;
+        }
         await _dbContext.SaveChangesAsync();
 
         return new OperationResult { IsSuccess = true };

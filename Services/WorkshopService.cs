@@ -34,7 +34,7 @@ public class WorkshopService : IWorkshopService
             query = query.Where(w => w.Title.ToLower().Contains(text));
         }
 
-        return await query.ToListAsync();
+        return await query.OrderBy(w => w.Title).ToListAsync();
     }
 
     // Получить описание и занятия по теме.
@@ -60,7 +60,11 @@ public class WorkshopService : IWorkshopService
         var title = inputModel.Title?.Trim() ?? string.Empty;
         if (title.Length < 5 || title.Length > 120)
             return new OperationResult { IsSuccess = false, ErrorMessage = "Название должно содержать от 5 до 120 символов." };
+        bool titleExists = await _dbContext.Workshops.AnyAsync(w => w.Title == title);
 
+        if (titleExists)
+            return new OperationResult { IsSuccess = false, ErrorMessage = "Мастер-класс с таким названием уже существует." };
+            
         var description = inputModel.Description?.Trim() ?? string.Empty;
         if (description.Length < 20 || description.Length > 1500)
             return new OperationResult { IsSuccess = false, ErrorMessage = "Описание должно содержать от 20 до 1500 символов." };
