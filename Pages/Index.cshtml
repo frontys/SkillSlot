@@ -1,14 +1,22 @@
 @page
-@model SkillSlot.Pages.Sessions.IndexModel
+@model SkillSlot.Pages.IndexModel
 @{
-    ViewData["Title"] = "Расписание";
+    ViewData["Title"] = "Главная";
 }
-<h1>Расписание сеансов</h1>
+<section class="card">
+    <h1>Добро пожаловать в SkillSlot</h1>
+    <p>Выбирайте мастер-классы, находите удобное время и записывайтесь онлайн.</p>
+    <a class="button" asp-page="/Workshops/Index">Открыть каталог</a>
+    <a class="button secondary" asp-page="/Sessions/Index">Посмотреть расписание</a>
+</section>
+<h2>Ближайшие занятия</h2>
 <div class="grid">
-@foreach(var s in Model.Sessions){
-<article class="card"><h2>@s.Workshop.Title</h2><p><b>@s.StartsAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</b></p>
-<p>Преподаватель: @s.Trainer.FullName</p><p>Место: @s.RoomName</p><p>Свободно мест: @await Model.Available(s.Id)</p>
-<a class="button" asp-page="Details" asp-route-id="@s.Id">Подробнее / записаться</a></article>
+@foreach (var s in Model.Sessions) {
+    <article class="card">
+        <h3>@s.Workshop.Title</h3>
+        <p class="muted">@s.StartsAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm") · @s.Trainer.FullName</p>
+        <p>@s.RoomName</p>
+        <a class="button" asp-page="/Sessions/Details" asp-route-id="@s.Id">Подробнее</a>
+    </article>
 }
 </div>
-@if(Model.Sessions.Count==0){<p>Ближайших сеансов пока нет.</p>}
