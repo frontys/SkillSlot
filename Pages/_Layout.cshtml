@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] — SkillSlot</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" asp-page="/Index">SkillSlot</a>
+    <nav aria-label="Основная навигация">
+        <a asp-page="/Index">Главная</a>
+        <a asp-page="/Workshops/Index">Мастер-классы</a>
+        <a asp-page="/Sessions/Index">Расписание</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-page="/MyBookings/Index">Мои записи</a>
+            <form method="post" asp-page="/Account/Logout" class="inline">
+                <button type="submit" class="navbutton">Выйти</button>
+            </form>
+        }
+        else
+        {
+            <a asp-page="/Account/Login">Войти</a>
+            <a asp-page="/Account/Register">Регистрация</a>
+        }
+    </nav>
+</header>
+<main class="container">
+    @if (TempData["Message"] is string message)
+    {
+        <div class="notice" role="status">@message</div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="notice" role="alert">@errorMessage</div>
+    }
+    @RenderBody()
+</main>
+<footer>SkillSlot · Онлайн-запись на мастер-классы</footer>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

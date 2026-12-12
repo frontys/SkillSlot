@@ -1,101 +1,22 @@
 @page
-@using SkillSlot.Helpers
 @model SkillSlot.Pages.IndexModel
 @{
     ViewData["Title"] = "Главная";
-    var nextSession = Model.UpcomingSessions.FirstOrDefault();
 }
-
-<section class="hero-split">
-    <div class="hero-copy">
-        <h1>Запись на практические мастер-классы</h1>
-        <p>
-            Выбирайте направление, проверяйте свободные места в аудиториях и планируйте занятия без пересечений по времени.
-        </p>
-        <div class="hero-actions">
-            <a asp-page="/Sessions/Index" class="btn btn-primary">Смотреть расписание</a>
-            <a asp-page="/Workshops/Index" class="btn btn-outline">Выбрать тему</a>
-        </div>
-    </div>
-
-    @if (nextSession is not null)
-    {
-        var nextBooked = nextSession.Bookings.Count(b => b.Status == BookingStatus.Active);
-        var nextAvailable = Math.Max(0, nextSession.Capacity - nextBooked);
-        var nextStart = TimeHelper.ToLocal(nextSession.StartsAtUtc);
-        var nextEnd = TimeHelper.ToLocal(nextSession.EndsAtUtc);
-
-        <aside class="hero-aside" aria-label="Ближайший поток">
-            <div class="aside-caption">Ближайший поток</div>
-            <div class="aside-title">
-                <a asp-page="/Sessions/Details" asp-route-id="@nextSession.Id">@nextSession.Workshop.Title</a>
-            </div>
-            <dl class="aside-meta">
-                <div>
-                    <dt>Когда</dt>
-                    <dd>@nextStart.ToString("dd.MM.yyyy, HH:mm")–@nextEnd.ToString("HH:mm")</dd>
-                </div>
-                <div>
-                    <dt>Аудитория</dt>
-                    <dd>@nextSession.RoomName</dd>
-                </div>
-                <div>
-                    <dt>Свободно</dt>
-                    <dd>@nextAvailable из @nextSession.Capacity мест</dd>
-                </div>
-            </dl>
-        </aside>
-    }
+<section class="card">
+    <h1>Добро пожаловать в SkillSlot</h1>
+    <p>Выбирайте мастер-классы, находите удобное время и записывайтесь онлайн.</p>
+    <a class="button" asp-page="/Workshops/Index">Открыть каталог</a>
+    <a class="button secondary" asp-page="/Sessions/Index">Посмотреть расписание</a>
 </section>
-
-<section class="section-block">
-    <div class="section-head">
-        <h2>Ближайшие занятия</h2>
-        <a asp-page="/Sessions/Index" class="text-link">Все сеансы</a>
-    </div>
-
-    @if (!Model.UpcomingSessions.Any())
-    {
-        <div class="empty-box">
-            <p>Пока нет запланированных сеансов.</p>
-        </div>
-    }
-    else
-    {
-        <div class="schedule-list">
-            @foreach (var session in Model.UpcomingSessions)
-            {
-                var bookedSeats = session.Bookings.Count(b => b.Status == BookingStatus.Active);
-                var availableSeats = Math.Max(0, session.Capacity - bookedSeats);
-                var localStart = TimeHelper.ToLocal(session.StartsAtUtc);
-                var localEnd = TimeHelper.ToLocal(session.EndsAtUtc);
-
-                <div class="schedule-row">
-                    <div class="schedule-when">
-                        <span class="schedule-date">@localStart.ToString("dd.MM.yyyy")</span>
-                        <span class="schedule-time">@localStart.ToString("HH:mm")–@localEnd.ToString("HH:mm")</span>
-                    </div>
-                    <div class="schedule-main">
-                        <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="schedule-title">@session.Workshop.Title</a>
-                        <span class="schedule-trainer">@session.Trainer.FullName</span>
-                    </div>
-                    <div class="schedule-room">@session.RoomName</div>
-                    <div class="schedule-seats">Свободно: <strong>@availableSeats</strong> / @session.Capacity</div>
-                    <div>
-                        @if (availableSeats == 0)
-                        {
-                            <span class="status-badge status-full">Мест нет</span>
-                        }
-                        else
-                        {
-                            <span class="status-badge status-open">Открыт</span>
-                        }
-                    </div>
-                    <div>
-                        <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="btn btn-outline btn-sm">Открыть</a>
-                    </div>
-                </div>
-            }
-        </div>
-    }
-</section>
+<h2>Ближайшие занятия</h2>
+<div class="grid">
+@foreach (var s in Model.Sessions) {
+    <article class="card">
+        <h3>@s.Workshop.Title</h3>
+        <p class="muted">@s.StartsAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm") · @s.Trainer.FullName</p>
+        <p>@s.RoomName</p>
+        <a class="button" asp-page="/Sessions/Details" asp-route-id="@s.Id">Подробнее</a>
+    </article>
+}
+</div>

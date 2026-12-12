@@ -1,147 +1,44 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using SkillSlot.Constants;
 using SkillSlot.Models;
-using SkillSlot.Models.Enums;
 
 namespace SkillSlot.Data;
 
 public static class DbSeeder
 {
-    public static async Task SeedAsync(IServiceProvider serviceProvider)
+    public static async Task SeedAsync(IServiceProvider services)
     {
-        using var scope = serviceProvider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        var db = services.GetRequiredService<ApplicationDbContext>();
+        var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+        foreach (var role in new[] { "Student", "Admin" })
+            if (!await roleManager.RoleExistsAsync(role))
+                await roleManager.CreateAsync(new IdentityRole(role));
 
-        string[] roles = [RoleNames.Student, RoleNames.Admin];
-        foreach (var roleName in roles)
-        {
-            if (!await roleManager.RoleExistsAsync(roleName))
-            {
-                await roleManager.CreateAsync(new IdentityRole(roleName));
-            }
-        }
+        if (await db.WorkshopCategories.AnyAsync()) return;
 
-        if (await dbContext.WorkshopCategories.AnyAsync())
-        {
-            return;
-        }
+        var programming = new WorkshopCategory { Name = "Программирование", Description = "Практические занятия по IT" };
+        var design = new WorkshopCategory { Name = "Дизайн", Description = "Творческие мастер-классы" };
+        db.WorkshopCategories.AddRange(programming, design);
+        await db.SaveChangesAsync();
 
-        var programming = new WorkshopCategory
+        var workshops = new[]
         {
-            Name = "Программирование",
-            Description = "Практические занятия по C#, Python и веб-разработке."
+            new Workshop { WorkshopCategoryId = programming.Id, Title = "Основы C#", Description = "Знакомство с языком C# и создание первой программы.", DurationMinutes = 90, IsPublished = true },
+            new Workshop { WorkshopCategoryId = programming.Id, Title = "Создание веб-сайта", Description = "Основы HTML, CSS и ASP.NET Core на практике.", DurationMinutes = 120, IsPublished = true },
+            new Workshop { WorkshopCategoryId = design.Id, Title = "Основы графического дизайна", Description = "Композиция, цвет и визуальная коммуникация.", DurationMinutes = 60, IsPublished = true }
         };
-        var design = new WorkshopCategory
-        {
-            Name = "Дизайн и UI",
-            Description = "Прототипирование интерфейсов, типографика и дизайн-системы."
-        };
-        var gameDev = new WorkshopCategory
-        {
-            Name = "Игры и 3D",
-            Description = "Основы игровых движков, логика сцен и 3D-моделирование."
-        };
+        db.Workshops.AddRange(workshops);
+        db.Trainers.AddRange(
+            new Trainer { FullName = "Александр Иванов", Specialization = "C# и .NET" },
+            new Trainer { FullName = "Мария Петрова", Specialization = "Веб-дизайн" });
+        await db.SaveChangesAsync();
 
-        dbContext.WorkshopCategories.AddRange(programming, design, gameDev);
-        await dbContext.SaveChangesAsync();
-
-        var trainer1 = new Trainer
-        {
-            FullName = "Александр Коваленко",
-            Specialization = "ASP.NET Core и базы данных",
-            IsActive = true
-        };
-        var trainer2 = new Trainer
-        {
-            FullName = "Мария Савченко",
-            Specialization = "UX/UI дизайн и Figma",
-            IsActive = true
-        };
-        var trainer3 = new Trainer
-        {
-            FullName = "Игорь Бондарь",
-            Specialization = "Python и автоматизация",
-            IsActive = true
-        };
-
-        dbContext.Trainers.AddRange(trainer1, trainer2, trainer3);
-        await dbContext.SaveChangesAsync();
-
-        var workshop1 = new Workshop
-        {
-            WorkshopCategoryId = programming.Id,
-            Title = "Быстрый старт на Python",
-            Description = "Разберём базовые конструкции Python, работу со списками и напишем небольшой консольный проект с нуля.",
-            DurationMinutes = 90,
-            IsPublished = true
-        };
-        var workshop2 = new Workshop
-        {
-            WorkshopCategoryId = programming.Id,
-            Title = "Веб-приложения на ASP.NET Core",
-            Description = "Познакомимся с Razor Pages, маршрутизацией, валидацией форм и подключением SQLite через EF Core.",
-            DurationMinutes = 120,
-            IsPublished = true
-        };
-        var workshop3 = new Workshop
-        {
-            WorkshopCategoryId = design.Id,
-            Title = "Прототип лендинга в Figma",
-            Description = "Создадим адаптивный макет страницы с компонентами, сеткой и базовым UI-китом за одно занятие.",
-            DurationMinutes = 90,
-            IsPublished = true
-        };
-        var workshop4 = new Workshop
-        {
-            WorkshopCategoryId = gameDev.Id,
-            Title = "Черновик мастер-класса по 3D",
-            Description = "Неопубликованный мастер-класс для проверки скрытия черновиков в публичном каталоге.",
-            DurationMinutes = 60,
-            IsPublished = false
-        };
-
-        dbContext.Workshops.AddRange(workshop1, workshop2, workshop3, workshop4);
-        await dbContext.SaveChangesAsync();
-
-        var baseUtc = DateTime.UtcNow.Date.AddDays(2).AddHours(14);
-
-        var sessions = new[]
-        {
-            new WorkshopSession
-            {
-                WorkshopId = workshop1.Id,
-                TrainerId = trainer3.Id,
-                StartsAtUtc = baseUtc,
-                EndsAtUtc = baseUtc.AddMinutes(workshop1.DurationMinutes),
-                Capacity = 15,
-                RoomName = "Ауд. 204",
-                Status = SessionStatus.Scheduled
-            },
-            new WorkshopSession
-            {
-                WorkshopId = workshop2.Id,
-                TrainerId = trainer1.Id,
-                StartsAtUtc = baseUtc.AddDays(1),
-                EndsAtUtc = baseUtc.AddDays(1).AddMinutes(workshop2.DurationMinutes),
-                Capacity = 12,
-                RoomName = "Лаб. 310",
-                Status = SessionStatus.Scheduled
-            },
-            new WorkshopSession
-            {
-                WorkshopId = workshop3.Id,
-                TrainerId = trainer2.Id,
-                StartsAtUtc = baseUtc.AddDays(2).AddHours(2),
-                EndsAtUtc = baseUtc.AddDays(2).AddHours(2).AddMinutes(workshop3.DurationMinutes),
-                Capacity = 10,
-                RoomName = "Ауд. 108",
-                Status = SessionStatus.Scheduled
-            }
-        };
-
-        dbContext.WorkshopSessions.AddRange(sessions);
-        await dbContext.SaveChangesAsync();
+        var trainers = await db.Trainers.ToListAsync();
+        var now = DateTime.UtcNow;
+        db.WorkshopSessions.AddRange(
+            new WorkshopSession { WorkshopId = workshops[0].Id, TrainerId = trainers[0].Id, StartsAtUtc = now.AddDays(1), EndsAtUtc = now.AddDays(1).AddMinutes(90), Capacity = 10, RoomName = "Аудитория 101" },
+            new WorkshopSession { WorkshopId = workshops[1].Id, TrainerId = trainers[0].Id, StartsAtUtc = now.AddDays(2), EndsAtUtc = now.AddDays(2).AddMinutes(120), Capacity = 8, RoomName = "Аудитория 102" },
+            new WorkshopSession { WorkshopId = workshops[2].Id, TrainerId = trainers[1].Id, StartsAtUtc = now.AddDays(3), EndsAtUtc = now.AddDays(3).AddMinutes(60), Capacity = 12, RoomName = "Студия 2" });
+        await db.SaveChangesAsync();
     }
 }

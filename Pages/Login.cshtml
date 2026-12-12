@@ -1,0 +1,13 @@
+@page
+@model SkillSlot.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Вход";
+}
+<h1>Вход</h1>
+<form method="post" class="form-card">
+    <div asp-validation-summary="All"></div>
+    <label asp-for="Input.Email">Email</label><input asp-for="Input.Email" />
+    <label asp-for="Input.Password">Пароль</label><input asp-for="Input.Password" type="password" />
+    <label><input asp-for="Input.RememberMe" type="checkbox" style="width:auto" /> Запомнить меня</label>
+    <button type="submit">Войти</button>
+</form>
