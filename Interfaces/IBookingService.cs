@@ -1,8 +1,6 @@
 using SkillSlot.Models;
 using SkillSlot.Models.Results;
-
 namespace SkillSlot.Interfaces;
-
 public interface IBookingService
 {
     Task<BookingResult> ReserveAsync(string userId, int sessionId);
