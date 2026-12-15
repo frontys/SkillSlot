@@ -12,7 +12,7 @@
     <form method="get" class="filter-bar">
         <div class="filter-field">
             <label for="sessionId">Сеанс</label>
-            <select id="sessionId" name="sessionId">
+            <select id="sessionId" name="sessionId" onchange="this.form.submit()">
                 <option value="">Все сеансы</option>
                 @foreach (var session in Model.Sessions)
                 {
@@ -25,11 +25,10 @@
         </div>
         <div class="filter-field">
             <label for="date">Дата (Киев)</label>
-            <input id="date" name="date" type="date" value="@(Model.Date?.ToString("yyyy-MM-dd"))" />
+            <input id="date" name="date" type="date" value="@(Model.Date?.ToString("yyyy-MM-dd"))" onchange="this.form.submit()" />
         </div>
         <div class="filter-actions">
-            <button type="submit" class="btn btn-primary">Показать</button>
-            <a asp-page="/Admin/Bookings/Index" class="btn btn-outline">Сбросить</a>
+            <a asp-page="/Admin/Bookings/Index" class="btn btn-outline btn-sm">Сбросить</a>
         </div>
     </form>
 

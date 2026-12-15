@@ -5,12 +5,18 @@
 }
 
 <section class="section-block">
-    <h1>Мастер-классы</h1>
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">CATALOG // 01</span>
+            <h1>Мастер-классы</h1>
+        </div>
+        <span class="results-counter" id="workshopsCount">@Model.Workshops.Count шт.</span>
+    </div>
 
-    <form method="get" class="filter-bar">
+    <div class="filter-bar live-filter" role="search">
         <div class="filter-field">
             <label for="searchText">Поиск</label>
-            <input id="searchText" name="searchText" value="@Model.SearchText" placeholder="Название или тема" />
+            <input id="searchText" name="searchText" type="text" value="@Model.SearchText" placeholder="Начните вводить название или тему..." autocomplete="off" />
         </div>
         <div class="filter-field">
             <label for="categoryId">Направление</label>
@@ -23,36 +29,91 @@
             </select>
         </div>
         <div class="filter-actions">
-            <button type="submit" class="btn btn-primary">Найти</button>
-            <a asp-page="/Workshops/Index" class="btn btn-outline">Сбросить</a>
+            <button type="button" id="resetWorkshopsFilter" class="btn btn-outline btn-sm" hidden>Сбросить</button>
         </div>
-    </form>
+    </div>
 
-    @if (!Model.Workshops.Any())
+    <div id="workshopsEmpty" class="empty-box" @(Model.Workshops.Any() ? "hidden" : "")>
+        <p>По выбранным условиям мастер-классы не найдены.</p>
+    </div>
+
+    @if (Model.Workshops.Any())
     {
-        <div class="empty-box">
-            <p>По выбранным условиям мастер-классы не найдены.</p>
-        </div>
-    }
-    else
-    {
-        <div class="catalog-grid">
+        <div class="catalog-grid" id="workshopsGrid">
             @foreach (var workshop in Model.Workshops)
             {
-                <article class="catalog-item">
+                <article class="catalog-item"
+                         data-category-id="@workshop.WorkshopCategoryId"
+                         data-search="@($"{workshop.Title} {workshop.Description} {workshop.Category.Name}".ToLowerInvariant())">
                     <div class="catalog-meta">
                         <span class="catalog-category">@workshop.Category.Name</span>
-                        <span>@workshop.DurationMinutes мин</span>
+                        <span class="mono-tag">@workshop.DurationMinutes мин</span>
                     </div>
                     <h3>
                         <a asp-page="/Workshops/Details" asp-route-id="@workshop.Id">@workshop.Title</a>
                     </h3>
                     <p class="catalog-desc">@workshop.Description</p>
-                    <div>
-                        <a asp-page="/Workshops/Details" asp-route-id="@workshop.Id" class="btn btn-outline btn-sm">Открыть</a>
+                    <div class="catalog-foot">
+                        <a asp-page="/Workshops/Details" asp-route-id="@workshop.Id" class="btn btn-outline btn-sm">Открыть →</a>
                     </div>
                 </article>
             }
         </div>
     }
 </section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const searchInput = document.getElementById('searchText');
+            const categorySelect = document.getElementById('categoryId');
+            const resetBtn = document.getElementById('resetWorkshopsFilter');
+            const grid = document.getElementById('workshopsGrid');
+            const emptyBox = document.getElementById('workshopsEmpty');
+            const counter = document.getElementById('workshopsCount');
+            if (!grid) return;
+
+            const cards = Array.from(grid.querySelectorAll('.catalog-item'));
+
+            function applyFilter() {
+                const q = (searchInput.value || '').trim().toLowerCase();
+                const cat = categorySelect.value;
+                let visible = 0;
+
+                for (const card of cards) {
+                    const matchCat = !cat || card.dataset.categoryId === cat;
+                    const matchQ = !q || (card.dataset.search || '').includes(q);
+                    const show = matchCat && matchQ;
+                    card.hidden = !show;
+                    if (show) visible++;
+                }
+
+                counter.textContent = `${visible} шт.`;
+                emptyBox.hidden = visible > 0;
+                resetBtn.hidden = !q && !cat;
+
+                const params = new URLSearchParams();
+                if (q) params.set('searchText', searchInput.value.trim());
+                if (cat) params.set('categoryId', cat);
+                const nextUrl = params.toString() ? `${location.pathname}?${params}` : location.pathname;
+                history.replaceState(null, '', nextUrl);
+            }
+
+            searchInput.addEventListener('input', applyFilter);
+            categorySelect.addEventListener('change', applyFilter);
+            resetBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                categorySelect.value = '';
+                if (location.search) {
+                    location.href = location.pathname;
+                } else {
+                    applyFilter();
+                }
+            });
+
+            if (searchInput.value || categorySelect.value) {
+                resetBtn.hidden = false;
+            }
+        })();
+    </script>
+}

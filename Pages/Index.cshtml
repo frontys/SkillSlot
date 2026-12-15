@@ -9,128 +9,98 @@
         Math.Max(0, s.Capacity - s.Bookings.Count(b => b.Status == BookingStatus.Active)));
 }
 
-<section class="torii-hero">
-    <div class="torii-hero-overlay"></div>
-    <div class="torii-hero-inner">
-        <div class="hero-kicker">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            <span>Запись на ближайшие потоки открыта</span>
+<section class="editorial-hero">
+    <div class="editorial-left">
+        <div class="editorial-meta">
+            <span>SKILLSLOT // WINTER SCHEDULE</span>
+            <span>KYIV UTC+2</span>
         </div>
-        <h1>Спокойная и точная запись на мастер-классы</h1>
-        <p class="torii-lead">
-            Выбирайте направление, отслеживайте свободные места в реальном времени и управляйте расписанием без накладок и лишнего шума.
+        <h1 class="display-title">
+            <span class="font-scratch">SKILLSLOT</span>
+            <span class="title-sub">Онлайн-запись на мастер-классы</span>
+        </h1>
+        <p class="editorial-lead">
+            Живое расписание потоков, точный учёт мест на сервере и отмена записи не позднее чем за 2 часа до старта.
         </p>
         <div class="hero-actions">
-            <a asp-page="/Sessions/Index" class="btn btn-primary">Смотреть расписание</a>
-            <a asp-page="/Workshops/Index" class="btn btn-outline">Каталог тем</a>
+            <a asp-page="/Sessions/Index" class="btn btn-primary">Открыть расписание</a>
+            <a asp-page="/Workshops/Index" class="btn btn-outline">Каталог направлений</a>
         </div>
     </div>
 
-    <div class="torii-metrics" aria-label="Сводка платформы">
-        <div class="metric-cell">
-            <strong>@totalUpcoming</strong>
-            <span>ближайших потоков</span>
-        </div>
-        <div class="metric-cell">
-            <strong>@totalAvailableSeats</strong>
-            <span>свободных мест</span>
-        </div>
-        <div class="metric-cell">
-            <strong>≥ 2 часа</strong>
-            <span>отмена до начала</span>
-        </div>
-        <div class="metric-cell">
-            <strong>UTC+2</strong>
-            <span>время по Киеву</span>
+    <div class="editorial-right">
+        @if (nextSession is not null)
+        {
+            var nextBooked = nextSession.Bookings.Count(b => b.Status == BookingStatus.Active);
+            var nextAvailable = Math.Max(0, nextSession.Capacity - nextBooked);
+            var nextStart = TimeHelper.ToLocal(nextSession.StartsAtUtc);
+            var nextEnd = TimeHelper.ToLocal(nextSession.EndsAtUtc);
+
+            <div class="next-slot-panel">
+                <div class="panel-bar">
+                    <span class="mono-tag">NEXT SLOT</span>
+                    @if (nextAvailable == 0)
+                    {
+                        <span class="status-badge status-full">Мест нет</span>
+                    }
+                    else
+                    {
+                        <span class="status-badge status-open">Свободно @nextAvailable / @nextSession.Capacity</span>
+                    }
+                </div>
+                <h2 class="next-slot-title">
+                    <a asp-page="/Sessions/Details" asp-route-id="@nextSession.Id">@nextSession.Workshop.Title</a>
+                </h2>
+                <p class="next-slot-desc">@nextSession.Workshop.Description</p>
+                <div class="next-slot-specs">
+                    <div>
+                        <span>Дата</span>
+                        <strong>@nextStart.ToString("dd.MM.yyyy")</strong>
+                    </div>
+                    <div>
+                        <span>Время</span>
+                        <strong>@nextStart.ToString("HH:mm")–@nextEnd.ToString("HH:mm")</strong>
+                    </div>
+                    <div>
+                        <span>Ведущий</span>
+                        <strong>@nextSession.Trainer.FullName</strong>
+                    </div>
+                    <div>
+                        <span>Аудитория</span>
+                        <strong>@nextSession.RoomName</strong>
+                    </div>
+                </div>
+                <div class="next-slot-actions">
+                    <a asp-page="/Sessions/Details" asp-route-id="@nextSession.Id" class="btn btn-primary btn-sm">Записаться →</a>
+                    <a asp-page="/Workshops/Details" asp-route-id="@nextSession.WorkshopId" class="btn btn-ghost btn-sm">О теме</a>
+                </div>
+            </div>
+        }
+
+        <div class="kpi-row">
+            <div class="kpi-cell">
+                <span>Потоков</span>
+                <strong>@totalUpcoming</strong>
+            </div>
+            <div class="kpi-cell">
+                <span>Свободно мест</span>
+                <strong>@totalAvailableSeats</strong>
+            </div>
+            <div class="kpi-cell">
+                <span>Отмена</span>
+                <strong>≥ 2 ч</strong>
+            </div>
         </div>
     </div>
-</section>
-
-<section class="bento-grid">
-    @if (nextSession is not null)
-    {
-        var nextBooked = nextSession.Bookings.Count(b => b.Status == BookingStatus.Active);
-        var nextAvailable = Math.Max(0, nextSession.Capacity - nextBooked);
-        var nextStart = TimeHelper.ToLocal(nextSession.StartsAtUtc);
-        var nextEnd = TimeHelper.ToLocal(nextSession.EndsAtUtc);
-
-        <article class="featured-card">
-            <div class="featured-top">
-                <span class="eyebrow">Ближайший поток</span>
-                @if (nextAvailable == 0)
-                {
-                    <span class="status-badge status-full">Мест нет</span>
-                }
-                else
-                {
-                    <span class="status-badge status-open">Открыт · @nextAvailable мест</span>
-                }
-            </div>
-            <h2 class="featured-title">
-                <a asp-page="/Sessions/Details" asp-route-id="@nextSession.Id">@nextSession.Workshop.Title</a>
-            </h2>
-            <p class="featured-desc">@nextSession.Workshop.Description</p>
-            <dl class="featured-meta">
-                <div>
-                    <dt>Дата и время</dt>
-                    <dd>@nextStart.ToString("dd.MM.yyyy, HH:mm")–@nextEnd.ToString("HH:mm")</dd>
-                </div>
-                <div>
-                    <dt>Преподаватель</dt>
-                    <dd>@nextSession.Trainer.FullName</dd>
-                </div>
-                <div>
-                    <dt>Аудитория</dt>
-                    <dd>@nextSession.RoomName</dd>
-                </div>
-                <div>
-                    <dt>Вместимость</dt>
-                    <dd>@nextAvailable из @nextSession.Capacity</dd>
-                </div>
-            </dl>
-            <div class="featured-foot">
-                <a asp-page="/Sessions/Details" asp-route-id="@nextSession.Id" class="btn btn-primary btn-sm">Открыть сеанс</a>
-                <a asp-page="/Workshops/Details" asp-route-id="@nextSession.WorkshopId" class="btn btn-ghost btn-sm">О программе</a>
-            </div>
-        </article>
-    }
-
-    <aside class="steps-card">
-        <span class="eyebrow">Порядок записи</span>
-        <h2>Три простых шага</h2>
-        <ol class="steps-list">
-            <li>
-                <span class="step-num">01</span>
-                <div>
-                    <strong>Выберите тему</strong>
-                    <p>Отфильтруйте каталог по категории и изучите длительность занятия.</p>
-                </div>
-            </li>
-            <li>
-                <span class="step-num">02</span>
-                <div>
-                    <strong>Забронируйте место</strong>
-                    <p>Запись проходит в транзакции — свободные места считаются на сервере.</p>
-                </div>
-            </li>
-            <li>
-                <span class="step-num">03</span>
-                <div>
-                    <strong>Контролируйте расписание</strong>
-                    <p>Вся история доступна в «Моих записях», отмена — минимум за 2 часа.</p>
-                </div>
-            </li>
-        </ol>
-    </aside>
 </section>
 
 <section class="section-block">
     <div class="section-head">
         <div>
-            <span class="eyebrow">Актуальные слоты</span>
+            <span class="eyebrow">UPCOMING // @totalUpcoming SLOTS</span>
             <h2>Ближайшие занятия</h2>
         </div>
-        <a asp-page="/Sessions/Index" class="text-link">Все сеансы →</a>
+        <a asp-page="/Sessions/Index" class="text-link">Полное расписание →</a>
     </div>
 
     @if (!Model.UpcomingSessions.Any())
