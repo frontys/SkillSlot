@@ -1,3 +1,12 @@
+@inject Microsoft.AspNetCore.Identity.UserManager<SkillSlot.Models.ApplicationUser> UserManager
+@{
+    var currentUser = (User.Identity?.IsAuthenticated ?? false)
+        ? await UserManager.GetUserAsync(User)
+        : null;
+    var displayName = !string.IsNullOrWhiteSpace(currentUser?.FullName)
+        ? currentUser.FullName
+        : User.Identity?.Name;
+}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -27,7 +36,7 @@
                 <a asp-page="/Workshops/Index">Мастер-классы</a>
                 @if (User.Identity?.IsAuthenticated ?? false)
                 {
-                    <a asp-page="/MyBookings/Index">Мои записи</a>
+                    <a asp-page="/MyBookings/Index">Личный кабинет</a>
                 }
                 @if (User.IsInRole(RoleNames.Admin))
                 {
@@ -38,7 +47,7 @@
             <div class="nav-auth">
                 @if (User.Identity?.IsAuthenticated ?? false)
                 {
-                    <span class="user-pill" title="@User.Identity.Name">@User.Identity.Name</span>
+                    <a asp-page="/MyBookings/Index" class="user-pill" title="Открыть личный кабинет">@displayName</a>
                     <form method="post" asp-page="/Account/Logout" class="inline-form">
                         <button type="submit" class="btn btn-outline btn-sm">Выйти</button>
                     </form>

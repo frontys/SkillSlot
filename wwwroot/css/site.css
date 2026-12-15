@@ -1387,3 +1387,61 @@ textarea {
         scroll-behavior: auto !important;
     }
 }
+
+/* ===== Personal Cabinet / Profile ===== */
+a.user-pill {
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+a.user-pill:hover {
+    border-color: var(--line-strong);
+    background: var(--surface);
+    color: #ffffff;
+}
+
+.profile-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: clamp(20px, 3vw, 28px);
+    margin-bottom: 32px;
+}
+
+.profile-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+}
+
+.profile-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.profile-name {
+    margin: 0 0 4px;
+    font-size: 1.25rem;
+}
+
+.profile-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+    color: var(--muted);
+}
