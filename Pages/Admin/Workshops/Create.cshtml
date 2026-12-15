@@ -16,7 +16,7 @@
             <div class="form-group">
                 <label asp-for="Input.WorkshopCategoryId">Категория</label>
                 <select asp-for="Input.WorkshopCategoryId">
-                    <option value="">Выберите категорию</option>
+                    <option value="0">Выберите категорию</option>
                     @foreach (var category in Model.Categories)
                     {
                         <option value="@category.Id">@category.Name</option>

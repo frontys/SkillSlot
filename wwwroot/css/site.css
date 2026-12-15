@@ -1186,6 +1186,8 @@ textarea {
 /* ===== Workshops Tabs & Course Info ===== */
 .tab-switch {
     display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius);
     background: var(--bg-deep);
@@ -1197,14 +1199,15 @@ textarea {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 7px 14px;
+    padding: 7px 12px;
     border: none;
     border-radius: 2px;
     background: transparent;
     color: var(--muted);
     font-family: var(--font-body);
-    font-size: 0.86rem;
+    font-size: 0.84rem;
     font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -1503,10 +1506,18 @@ a.user-pill:hover {
 .next-slot-title,
 .next-slot-desc,
 .schedule-title,
-.schedule-trainer,
-.simple-table td {
+.schedule-trainer {
     overflow-wrap: anywhere;
     word-break: break-word;
+}
+
+.simple-table td {
+    overflow-wrap: break-word;
+}
+
+.simple-table td:first-child,
+.simple-table td.mono-tag {
+    white-space: nowrap;
 }
 
 .catalog-desc {

@@ -16,7 +16,7 @@
             <div class="form-group">
                 <label asp-for="Input.WorkshopId">Мастер-класс</label>
                 <select asp-for="Input.WorkshopId">
-                    <option value="">Выберите мастер-класс</option>
+                    <option value="0">Выберите мастер-класс</option>
                     @foreach (var workshop in Model.Workshops)
                     {
                         <option value="@workshop.Id">@workshop.Title (@workshop.DurationMinutes мин)</option>
@@ -28,7 +28,7 @@
             <div class="form-group">
                 <label asp-for="Input.TrainerId">Преподаватель</label>
                 <select asp-for="Input.TrainerId">
-                    <option value="">Выберите преподавателя</option>
+                    <option value="0">Выберите преподавателя</option>
                     @foreach (var trainer in Model.Trainers)
                     {
                         <option value="@trainer.Id">@trainer.FullName</option>

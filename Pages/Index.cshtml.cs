@@ -17,7 +17,6 @@ public class IndexModel : PageModel
 
     public async Task OnGetAsync()
     {
-        var sessions = await _sessionService.GetUpcomingAsync(null, null);
-        UpcomingSessions = sessions.Take(6).ToList();
+        UpcomingSessions = await _sessionService.GetUpcomingAsync(null, null);
     }
 }

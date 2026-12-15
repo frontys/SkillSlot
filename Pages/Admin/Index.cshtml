@@ -256,6 +256,9 @@
                             </td>
                         </tr>
                     }
+                    <tr id="adminUsersEmpty" hidden>
+                        <td colspan="6" class="muted" style="text-align: center; padding: 20px;">Пользователи по запросу не найдены.</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -268,13 +271,20 @@
             const input = document.getElementById('adminUserSearch');
             const table = document.getElementById('adminUsersTable');
             if (!input || !table) return;
-            const rows = Array.from(table.querySelectorAll('tbody tr'));
+            const rows = Array.from(table.querySelectorAll('tbody tr[data-user-search]'));
+            const emptyRow = document.getElementById('adminUsersEmpty');
             input.addEventListener('input', () => {
                 const q = (input.value || '').trim().toLowerCase();
+                let visible = 0;
                 for (const row of rows) {
                     const show = !q || (row.dataset.userSearch || '').includes(q);
                     row.hidden = !show;
                     row.style.display = show ? '' : 'none';
+                    if (show) visible++;
+                }
+                if (emptyRow) {
+                    emptyRow.hidden = visible > 0;
+                    emptyRow.style.display = visible > 0 ? 'none' : '';
                 }
             });
         })();
