@@ -122,7 +122,25 @@
                         }
                     </div>
                     <div class="schedule-cta">
-                        <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="btn btn-primary btn-sm">К сеансу</a>
+                        @if (session.Status == SessionStatus.Cancelled)
+                        {
+                            <span class="btn btn-disabled btn-sm">Отменён</span>
+                        }
+                        else if (Model.BookedSessionIds.Contains(session.Id))
+                        {
+                            <a asp-page="/MyBookings/Index" class="btn btn-outline btn-sm">Вы записаны</a>
+                        }
+                        else if (availableSeats == 0)
+                        {
+                            <span class="btn btn-disabled btn-sm">Мест нет</span>
+                        }
+                        else
+                        {
+                            <form method="post" asp-page-handler="Reserve" asp-route-id="@Model.Workshop.Id" class="inline-form">
+                                <input type="hidden" name="sessionId" value="@session.Id" />
+                                <button type="submit" class="btn btn-primary btn-sm">Записаться</button>
+                            </form>
+                        }
                     </div>
                 </div>
             }
