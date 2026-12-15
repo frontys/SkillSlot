@@ -1,9 +1,15 @@
 @page
 @model SkillSlot.Pages.ErrorModel
 @{
-    ViewData["Title"] = "Ошибка";
+    ViewData["Title"] = "Ошибка сервера";
 }
 
-<h1>Произошла ошибка</h1>
-<p>Не удалось обработать запрос. Попробуйте повторить действие позже.</p>
-<a asp-page="/Index">Вернуться на главную</a>
+<section class="error-screen">
+    <div class="error-code">500</div>
+    <h1>Произошла ошибка</h1>
+    <p>Не удалось обработать запрос на сервере. Попробуйте обновить страницу или повторить действие позже.</p>
+    <div class="error-actions">
+        <a asp-page="/Index" class="btn btn-primary">На главную</a>
+        <a asp-page="/Workshops/Index" class="btn btn-outline">К мастер-классам</a>
+    </div>
+</section>

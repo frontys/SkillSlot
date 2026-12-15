@@ -4,20 +4,25 @@
     ViewData["Title"] = $"Ошибка {Model.StatusCodeNumber}";
 }
 
-@if (Model.StatusCodeNumber == 404)
-{
-    <h1>404 — Страница не найдена</h1>
-    <p>Запрошенный мастер-класс, сеанс или страница не существуют.</p>
-}
-else if (Model.StatusCodeNumber == 403)
-{
-    <h1>403 — Доступ запрещён</h1>
-    <p>У вас нет прав для просмотра этой страницы или выполнения действия.</p>
-}
-else
-{
-    <h1>Ошибка @Model.StatusCodeNumber</h1>
-    <p>Не удалось обработать запрос.</p>
-}
-
-<a asp-page="/Index">Вернуться на главную</a>
+<section class="error-screen">
+    <div class="error-code">@Model.StatusCodeNumber</div>
+    @if (Model.StatusCodeNumber == 404)
+    {
+        <h1>Страница не найдена</h1>
+        <p>Запрошенный мастер-класс, сеанс или страница не существуют или были перемещены.</p>
+    }
+    else if (Model.StatusCodeNumber == 403)
+    {
+        <h1>Доступ запрещён</h1>
+        <p>У вас нет прав для просмотра этой страницы или выполнения данного действия.</p>
+    }
+    else
+    {
+        <h1>Ошибка запроса</h1>
+        <p>Не удалось обработать запрос. Попробуйте вернуться на главную и повторить позже.</p>
+    }
+    <div class="error-actions">
+        <a asp-page="/Index" class="btn btn-primary">На главную</a>
+        <a asp-page="/Workshops/Index" class="btn btn-outline">К мастер-классам</a>
+    </div>
+</section>

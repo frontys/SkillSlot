@@ -1,9 +1,15 @@
 @page
 @model SkillSlot.Pages.Account.AccessDeniedModel
 @{
-    ViewData["Title"] = "Доступ запрещён";
+    ViewData["Title"] = "403 — Доступ запрещён";
 }
 
-<h1>403 — Доступ запрещён</h1>
-<p>Этот раздел доступен только организатору (Admin).</p>
-<a asp-page="/Index">На главную</a>
+<section class="error-screen">
+    <div class="error-code">403</div>
+    <h1>Доступ запрещён</h1>
+    <p>Этот раздел доступен только организатору с ролью Admin. Если вам только что выдали права, выйдите и войдите в аккаунт повторно.</p>
+    <div class="error-actions">
+        <a asp-page="/Index" class="btn btn-primary">На главную</a>
+        <a asp-page="/Workshops/Index" class="btn btn-outline">К мастер-классам</a>
+    </div>
+</section>
