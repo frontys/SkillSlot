@@ -60,12 +60,17 @@ public class SessionService : ISessionService
 
     public async Task<OperationResult> CreateAsync(SessionInputModel inputModel)
     {
+        if (inputModel is null)
+        {
+            return OperationResult.Failure("Данные сеанса не переданы.");
+        }
+
         if (inputModel.Capacity < 1 || inputModel.Capacity > 30)
         {
             return OperationResult.Failure("Вместимость должна быть от 1 до 30 мест.");
         }
 
-        var roomName = inputModel.RoomName.Trim();
+        var roomName = (inputModel.RoomName ?? string.Empty).Trim();
         if (roomName.Length < 3 || roomName.Length > 80)
         {
             return OperationResult.Failure("Название аудитории должно содержать от 3 до 80 символов.");
@@ -102,15 +107,27 @@ public class SessionService : ISessionService
 
         var newEndUtc = newStartUtc.AddMinutes(workshop.DurationMinutes);
 
-        var hasOverlap = await _dbContext.WorkshopSessions
+        var hasTrainerOverlap = await _dbContext.WorkshopSessions
             .AnyAsync(existing => existing.TrainerId == inputModel.TrainerId
                                && existing.Status == SessionStatus.Scheduled
                                && newStartUtc < existing.EndsAtUtc
                                && existing.StartsAtUtc < newEndUtc);
 
-        if (hasOverlap)
+        if (hasTrainerOverlap)
         {
             return OperationResult.Failure("У выбранного преподавателя уже есть занятие в это время.");
+        }
+
+        var normalizedRoomName = roomName.ToLower();
+        var hasRoomOverlap = await _dbContext.WorkshopSessions
+            .AnyAsync(existing => existing.Status == SessionStatus.Scheduled
+                               && existing.RoomName.ToLower() == normalizedRoomName
+                               && newStartUtc < existing.EndsAtUtc
+                               && existing.StartsAtUtc < newEndUtc);
+
+        if (hasRoomOverlap)
+        {
+            return OperationResult.Failure($"Аудитория «{roomName}» уже занята в это время.");
         }
 
         var session = new WorkshopSession
@@ -145,7 +162,7 @@ public class SessionService : ISessionService
             return OperationResult.Failure("Сеанс уже отменён.");
         }
 
-        if (session.EndsAtUtc <= DateTime.UtcNow)
+        if (session.Status == SessionStatus.Completed || session.EndsAtUtc <= DateTime.UtcNow)
         {
             return OperationResult.Failure("Нельзя отменить уже завершившийся сеанс.");
         }

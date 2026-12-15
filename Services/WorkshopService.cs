@@ -59,8 +59,13 @@ public class WorkshopService : IWorkshopService
 
     public async Task<OperationResult> CreateAsync(WorkshopInputModel inputModel)
     {
-        var title = inputModel.Title.Trim();
-        var description = inputModel.Description.Trim();
+        if (inputModel is null)
+        {
+            return OperationResult.Failure("Данные мастер-класса не переданы.");
+        }
+
+        var title = (inputModel.Title ?? string.Empty).Trim();
+        var description = (inputModel.Description ?? string.Empty).Trim();
 
         if (title.Length < 5 || title.Length > 120)
         {
