@@ -5,7 +5,7 @@
 }
 
 <section class="section-block">
-    <a asp-page="/Admin/Workshops/Index" class="back-link">Назад к мастер-классам</a>
+    <a asp-page="/Admin/Workshops/Index" class="back-link">← Назад к мастер-классам</a>
 
     <div class="detail-panel">
         <h1>Создать мастер-класс</h1>
@@ -48,7 +48,62 @@
                 <label asp-for="Input.IsPublished">Опубликовать сразу</label>
             </div>
 
+            <div style="border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px;">
+                <div class="form-check">
+                    <input asp-for="CreateFirstSession" type="checkbox" id="createFirstSessionToggle" />
+                    <label for="createFirstSessionToggle"><strong>Сразу запланировать первый сеанс (дата, ведущий, аудитория, места)</strong></label>
+                </div>
+
+                <div id="firstSessionFields">
+                    <div class="form-group">
+                        <label asp-for="FirstTrainerId">Преподаватель</label>
+                        <select asp-for="FirstTrainerId">
+                            <option value="0">Выберите преподавателя</option>
+                            @foreach (var trainer in Model.Trainers)
+                            {
+                                <option value="@trainer.Id">@trainer.FullName (@trainer.Specialization)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="FirstTrainerId" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="FirstStartsAtLocal">Дата и время начала (Киев)</label>
+                        <input asp-for="FirstStartsAtLocal" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+                        <span asp-validation-for="FirstStartsAtLocal" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="FirstRoomName">Аудитория (например, Ауд. 204)</label>
+                        <input asp-for="FirstRoomName" placeholder="Ауд. 204" />
+                        <span asp-validation-for="FirstRoomName" class="field-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="FirstCapacity">Вместимость (1–30 мест)</label>
+                        <input asp-for="FirstCapacity" type="number" min="1" max="30" />
+                        <span asp-validation-for="FirstCapacity" class="field-error"></span>
+                    </div>
+                </div>
+            </div>
+
             <button type="submit" class="btn btn-primary">Сохранить</button>
         </form>
     </div>
 </section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const toggle = document.getElementById('createFirstSessionToggle');
+            const box = document.getElementById('firstSessionFields');
+            if (!toggle || !box) return;
+            const sync = () => {
+                box.hidden = !toggle.checked;
+                box.style.display = toggle.checked ? '' : 'none';
+            };
+            toggle.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
+}
