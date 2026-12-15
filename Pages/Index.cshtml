@@ -4,13 +4,20 @@
 @{
     ViewData["Title"] = "Главная";
     var nextSession = Model.UpcomingSessions.FirstOrDefault();
+    var totalUpcoming = Model.UpcomingSessions.Count;
+    var totalAvailableSeats = Model.UpcomingSessions.Sum(s =>
+        Math.Max(0, s.Capacity - s.Bookings.Count(b => b.Status == BookingStatus.Active)));
 }
 
 <section class="hero-split">
     <div class="hero-copy">
-        <h1>Запись на практические мастер-классы</h1>
+        <div class="hero-kicker">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Онлайн-запись на ближайшие потоки открыта</span>
+        </div>
+        <h1>Запись на практические <span class="text-gradient">мастер-классы</span></h1>
         <p>
-            Выбирайте направление, проверяйте свободные места в аудиториях и планируйте занятия без пересечений по времени.
+            Выбирайте направление, проверяйте свободные места в реальном времени и планируйте занятия без пересечений по расписанию.
         </p>
         <div class="hero-actions">
             <a asp-page="/Sessions/Index" class="btn btn-primary">Смотреть расписание</a>
@@ -25,8 +32,18 @@
         var nextStart = TimeHelper.ToLocal(nextSession.StartsAtUtc);
         var nextEnd = TimeHelper.ToLocal(nextSession.EndsAtUtc);
 
-        <aside class="hero-aside" aria-label="Ближайший поток">
-            <div class="aside-caption">Ближайший поток</div>
+        <aside class="hero-aside next-card" aria-label="Ближайший поток">
+            <div class="next-card-head">
+                <span class="aside-caption">Ближайший поток</span>
+                @if (nextAvailable == 0)
+                {
+                    <span class="status-badge status-full">Мест нет</span>
+                }
+                else
+                {
+                    <span class="status-badge status-open">Свободно: @nextAvailable</span>
+                }
+            </div>
             <div class="aside-title">
                 <a asp-page="/Sessions/Details" asp-route-id="@nextSession.Id">@nextSession.Workshop.Title</a>
             </div>
@@ -36,22 +53,51 @@
                     <dd>@nextStart.ToString("dd.MM.yyyy, HH:mm")–@nextEnd.ToString("HH:mm")</dd>
                 </div>
                 <div>
+                    <dt>Преподаватель</dt>
+                    <dd>@nextSession.Trainer.FullName</dd>
+                </div>
+                <div>
                     <dt>Аудитория</dt>
                     <dd>@nextSession.RoomName</dd>
                 </div>
                 <div>
-                    <dt>Свободно</dt>
-                    <dd>@nextAvailable из @nextSession.Capacity мест</dd>
+                    <dt>Места</dt>
+                    <dd>@nextAvailable из @nextSession.Capacity</dd>
                 </div>
             </dl>
+            <div class="next-card-foot">
+                <a asp-page="/Sessions/Details" asp-route-id="@nextSession.Id" class="btn btn-primary btn-sm">Перейти к записи</a>
+            </div>
         </aside>
     }
 </section>
 
+<section class="stats-strip" aria-label="Сводка платформы">
+    <div class="stat-pill">
+        <strong>@totalUpcoming</strong>
+        <span>ближайших потоков</span>
+    </div>
+    <div class="stat-pill">
+        <strong>@totalAvailableSeats</strong>
+        <span>свободных мест сейчас</span>
+    </div>
+    <div class="stat-pill">
+        <strong>≥ 2 часа</strong>
+        <span>свободная отмена до начала</span>
+    </div>
+    <div class="stat-pill">
+        <strong>UTC+2</strong>
+        <span>время расписания (Киев)</span>
+    </div>
+</section>
+
 <section class="section-block">
     <div class="section-head">
-        <h2>Ближайшие занятия</h2>
-        <a asp-page="/Sessions/Index" class="text-link">Все сеансы</a>
+        <div>
+            <span class="eyebrow">Расписание</span>
+            <h2>Ближайшие занятия</h2>
+        </div>
+        <a asp-page="/Sessions/Index" class="text-link">Все сеансы →</a>
     </div>
 
     @if (!Model.UpcomingSessions.Any())
@@ -98,4 +144,30 @@
             }
         </div>
     }
+</section>
+
+<section class="section-block how-section">
+    <div class="section-head">
+        <div>
+            <span class="eyebrow">Процесс</span>
+            <h2>Как это работает</h2>
+        </div>
+    </div>
+    <div class="how-grid">
+        <article class="how-card">
+            <span class="how-step">01</span>
+            <h3>Выберите мастер-класс</h3>
+            <p>Откройте каталог, отфильтруйте темы по направлению и посмотрите длительность и программу занятия.</p>
+        </article>
+        <article class="how-card">
+            <span class="how-step">02</span>
+            <h3>Забронируйте место</h3>
+            <p>Войдите в аккаунт и подтвердите запись. Сервер проверяет остаток мест в транзакции — переполнение исключено.</p>
+        </article>
+        <article class="how-card">
+            <span class="how-step">03</span>
+            <h3>Управляйте записями</h3>
+            <p>В личном кабинете доступна история всех записей и отмена не позднее чем за 2 часа до начала занятия.</p>
+        </article>
+    </div>
 </section>
