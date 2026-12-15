@@ -1,14 +1,13 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace SkillSlot.Pages;
 
+[ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+[IgnoreAntiforgeryToken]
 public class ErrorModel : PageModel
 {
-    public int StatusCode { get; private set; }
-
-    public void OnGet(int? statusCode)
+    public void OnGet()
     {
-        StatusCode = statusCode ?? 500;
-        Response.StatusCode = StatusCode;
     }
 }

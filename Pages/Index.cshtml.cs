@@ -1,9 +1,23 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using SkillSlot.Interfaces;
 using SkillSlot.Models;
+
 namespace SkillSlot.Pages;
-public class IndexModel(ISessionService sessions) : PageModel
+
+public class IndexModel : PageModel
 {
-    public IReadOnlyList<WorkshopSession> Sessions { get; set; } = [];
-    public async Task OnGetAsync() => Sessions = (await sessions.GetUpcomingAsync(null, null)).Take(3).ToList();
+    private readonly ISessionService _sessionService;
+
+    public IndexModel(ISessionService sessionService)
+    {
+        _sessionService = sessionService;
+    }
+
+    public IReadOnlyList<WorkshopSession> UpcomingSessions { get; private set; } = [];
+
+    public async Task OnGetAsync()
+    {
+        var sessions = await _sessionService.GetUpcomingAsync(null, null);
+        UpcomingSessions = sessions.Take(6).ToList();
+    }
 }
