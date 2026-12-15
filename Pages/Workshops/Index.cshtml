@@ -1,118 +1,273 @@
 @page
+@using SkillSlot.Helpers
 @model SkillSlot.Pages.Workshops.IndexModel
 @{
-    ViewData["Title"] = "Каталог мастер-классов";
+    ViewData["Title"] = "Мастер-классы";
+    var isScheduleTab = string.Equals(Model.Tab, "schedule", StringComparison.OrdinalIgnoreCase);
 }
 
 <section class="section-block">
     <div class="page-head">
         <div>
-            <span class="eyebrow">CATALOG // 01</span>
+            <span class="eyebrow">WORKSHOPS &amp; SCHEDULE</span>
             <h1>Мастер-классы</h1>
         </div>
-        <span class="results-counter" id="workshopsCount">@Model.Workshops.Count шт.</span>
+        <div class="tab-switch" role="tablist" aria-label="Режим просмотра">
+            <button type="button" class="tab-btn @(!isScheduleTab ? "active" : "")" data-tab="catalog" role="tab" aria-selected="@(!isScheduleTab ? "true" : "false")">
+                Каталог тем <span class="tab-count" id="workshopsCount">@Model.Workshops.Count</span>
+            </button>
+            <button type="button" class="tab-btn @(isScheduleTab ? "active" : "")" data-tab="schedule" role="tab" aria-selected="@(isScheduleTab ? "true" : "false")">
+                Расписание сеансов <span class="tab-count" id="sessionsCount">@Model.UpcomingSessions.Count</span>
+            </button>
+        </div>
     </div>
 
-    <div class="filter-bar live-filter" role="search">
-        <div class="filter-field">
-            <label for="searchText">Поиск</label>
-            <input id="searchText" name="searchText" type="text" value="@Model.SearchText" placeholder="Начните вводить название или тему..." autocomplete="off" />
+    <div id="tab-catalog" @(isScheduleTab ? "hidden" : "")>
+        <div class="filter-bar live-filter" role="search">
+            <div class="filter-field">
+                <label for="searchText">Поиск</label>
+                <input id="searchText" name="searchText" type="text" value="@Model.SearchText" placeholder="Название, технология или тема..." autocomplete="off" />
+            </div>
+            <div class="filter-field">
+                <label for="categoryId">Направление</label>
+                <select id="categoryId" name="categoryId">
+                    <option value="">Все направления</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button type="button" id="resetWorkshopsFilter" class="btn btn-outline btn-sm" hidden>Сбросить</button>
+            </div>
         </div>
-        <div class="filter-field">
-            <label for="categoryId">Направление</label>
-            <select id="categoryId" name="categoryId">
-                <option value="">Все направления</option>
-                @foreach (var category in Model.Categories)
+
+        <div id="workshopsEmpty" class="empty-box" @(Model.Workshops.Any() ? "hidden" : "")>
+            <p>По выбранным условиям мастер-классы не найдены.</p>
+        </div>
+
+        @if (Model.Workshops.Any())
+        {
+            <div class="catalog-grid" id="workshopsGrid">
+                @foreach (var workshop in Model.Workshops)
                 {
-                    <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+                    <article class="catalog-item"
+                             data-category-id="@workshop.WorkshopCategoryId"
+                             data-search="@($"{workshop.Title} {workshop.Description} {workshop.Category.Name}".ToLowerInvariant())">
+                        <div class="catalog-meta">
+                            <span class="catalog-category">@workshop.Category.Name</span>
+                            <span class="mono-tag">@workshop.DurationMinutes мин</span>
+                        </div>
+                        <h3>
+                            <a asp-page="/Workshops/Details" asp-route-id="@workshop.Id">@workshop.Title</a>
+                        </h3>
+                        <p class="catalog-desc">@workshop.Description</p>
+                        <div class="catalog-foot">
+                            <a asp-page="/Workshops/Details" asp-route-id="@workshop.Id" class="btn btn-outline btn-sm">Подробнее о курсе →</a>
+                        </div>
+                    </article>
                 }
-            </select>
-        </div>
-        <div class="filter-actions">
-            <button type="button" id="resetWorkshopsFilter" class="btn btn-outline btn-sm" hidden>Сбросить</button>
-        </div>
+            </div>
+        }
     </div>
 
-    <div id="workshopsEmpty" class="empty-box" @(Model.Workshops.Any() ? "hidden" : "")>
-        <p>По выбранным условиям мастер-классы не найдены.</p>
-    </div>
-
-    @if (Model.Workshops.Any())
-    {
-        <div class="catalog-grid" id="workshopsGrid">
-            @foreach (var workshop in Model.Workshops)
-            {
-                <article class="catalog-item"
-                         data-category-id="@workshop.WorkshopCategoryId"
-                         data-search="@($"{workshop.Title} {workshop.Description} {workshop.Category.Name}".ToLowerInvariant())">
-                    <div class="catalog-meta">
-                        <span class="catalog-category">@workshop.Category.Name</span>
-                        <span class="mono-tag">@workshop.DurationMinutes мин</span>
-                    </div>
-                    <h3>
-                        <a asp-page="/Workshops/Details" asp-route-id="@workshop.Id">@workshop.Title</a>
-                    </h3>
-                    <p class="catalog-desc">@workshop.Description</p>
-                    <div class="catalog-foot">
-                        <a asp-page="/Workshops/Details" asp-route-id="@workshop.Id" class="btn btn-outline btn-sm">Открыть →</a>
-                    </div>
-                </article>
-            }
+    <div id="tab-schedule" @(!isScheduleTab ? "hidden" : "")>
+        <div class="filter-bar live-filter" role="search">
+            <div class="filter-field">
+                <label for="schedWorkshopId">Мастер-класс</label>
+                <select id="schedWorkshopId">
+                    <option value="">Все мастер-классы</option>
+                    @foreach (var workshop in Model.Workshops)
+                    {
+                        <option value="@workshop.Id">@workshop.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="schedTrainerId">Преподаватель</label>
+                <select id="schedTrainerId">
+                    <option value="">Все преподаватели</option>
+                    @foreach (var trainer in Model.Trainers)
+                    {
+                        <option value="@trainer.Id">@trainer.FullName</option>
+                    }
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button type="button" id="resetScheduleFilter" class="btn btn-outline btn-sm" hidden>Сбросить</button>
+            </div>
         </div>
-    }
+
+        <div id="scheduleEmpty" class="empty-box" @(Model.UpcomingSessions.Any() ? "hidden" : "")>
+            <p>Подходящих ближайших сеансов пока нет.</p>
+        </div>
+
+        @if (Model.UpcomingSessions.Any())
+        {
+            <div class="schedule-list" id="scheduleList">
+                @foreach (var session in Model.UpcomingSessions)
+                {
+                    var bookedSeats = session.Bookings.Count(b => b.Status == BookingStatus.Active);
+                    var availableSeats = Math.Max(0, session.Capacity - bookedSeats);
+                    var localStart = TimeHelper.ToLocal(session.StartsAtUtc);
+                    var localEnd = TimeHelper.ToLocal(session.EndsAtUtc);
+
+                    <div class="schedule-row"
+                         data-workshop-id="@session.WorkshopId"
+                         data-trainer-id="@session.TrainerId">
+                        <div class="schedule-when">
+                            <span class="schedule-date">@localStart.ToString("dd.MM.yyyy")</span>
+                            <span class="schedule-time">@localStart.ToString("HH:mm")–@localEnd.ToString("HH:mm")</span>
+                        </div>
+                        <div class="schedule-main">
+                            <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="schedule-title">@session.Workshop.Title</a>
+                            <span class="schedule-trainer">@session.Trainer.FullName</span>
+                        </div>
+                        <div class="schedule-room">@session.RoomName</div>
+                        <div class="schedule-seats">Свободно: <strong>@availableSeats</strong> / @session.Capacity</div>
+                        <div>
+                            @if (availableSeats == 0)
+                            {
+                                <span class="status-badge status-full">Мест нет</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-open">Открыт</span>
+                            }
+                        </div>
+                        <div class="schedule-cta">
+                            <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="btn btn-outline btn-sm">Открыть</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
 </section>
 
 @section Scripts {
     <script>
         (() => {
+            const aliases = {
+                'пайтон': 'python',
+                'питон': 'python',
+                'фигма': 'figma',
+                'асп': 'asp.net',
+                'сишарп': 'c#',
+                'дизайн': 'дизайн',
+                'веб': 'веб'
+            };
+
+            function normalizeQuery(raw) {
+                let q = (raw || '').trim().toLowerCase();
+                for (const [ru, en] of Object.entries(aliases)) {
+                    if (q.includes(ru)) q = q.replaceAll(ru, en);
+                }
+                return q;
+            }
+
+            // Tabs
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabCatalog = document.getElementById('tab-catalog');
+            const tabSchedule = document.getElementById('tab-schedule');
+
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.tab;
+                    tabBtns.forEach(b => {
+                        const active = b.dataset.tab === target;
+                        b.classList.toggle('active', active);
+                        b.setAttribute('aria-selected', String(active));
+                    });
+                    tabCatalog.hidden = target !== 'catalog';
+                    tabSchedule.hidden = target !== 'schedule';
+                });
+            });
+
+            // Live catalog filter
             const searchInput = document.getElementById('searchText');
             const categorySelect = document.getElementById('categoryId');
             const resetBtn = document.getElementById('resetWorkshopsFilter');
             const grid = document.getElementById('workshopsGrid');
             const emptyBox = document.getElementById('workshopsEmpty');
             const counter = document.getElementById('workshopsCount');
-            if (!grid) return;
 
-            const cards = Array.from(grid.querySelectorAll('.catalog-item'));
+            if (grid) {
+                const cards = Array.from(grid.querySelectorAll('.catalog-item'));
 
-            function applyFilter() {
-                const q = (searchInput.value || '').trim().toLowerCase();
-                const cat = categorySelect.value;
-                let visible = 0;
+                function applyCatalogFilter() {
+                    const raw = (searchInput.value || '').trim().toLowerCase();
+                    const norm = normalizeQuery(raw);
+                    const cat = categorySelect.value;
+                    let visible = 0;
 
-                for (const card of cards) {
-                    const matchCat = !cat || card.dataset.categoryId === cat;
-                    const matchQ = !q || (card.dataset.search || '').includes(q);
-                    const show = matchCat && matchQ;
-                    card.hidden = !show;
-                    if (show) visible++;
+                    for (const card of cards) {
+                        const text = card.dataset.search || '';
+                        const matchCat = !cat || card.dataset.categoryId === cat;
+                        const matchQ = !raw || text.includes(raw) || text.includes(norm);
+                        const show = matchCat && matchQ;
+                        card.hidden = !show;
+                        if (show) visible++;
+                    }
+
+                    counter.textContent = String(visible);
+                    emptyBox.hidden = visible > 0;
+                    resetBtn.hidden = !raw && !cat;
                 }
 
-                counter.textContent = `${visible} шт.`;
-                emptyBox.hidden = visible > 0;
-                resetBtn.hidden = !q && !cat;
+                searchInput.addEventListener('input', applyCatalogFilter);
+                categorySelect.addEventListener('change', applyCatalogFilter);
+                resetBtn.addEventListener('click', () => {
+                    searchInput.value = '';
+                    categorySelect.value = '';
+                    if (location.search) {
+                        location.href = location.pathname;
+                    } else {
+                        applyCatalogFilter();
+                    }
+                });
 
-                const params = new URLSearchParams();
-                if (q) params.set('searchText', searchInput.value.trim());
-                if (cat) params.set('categoryId', cat);
-                const nextUrl = params.toString() ? `${location.pathname}?${params}` : location.pathname;
-                history.replaceState(null, '', nextUrl);
+                if (searchInput.value || categorySelect.value) {
+                    resetBtn.hidden = false;
+                }
             }
 
-            searchInput.addEventListener('input', applyFilter);
-            categorySelect.addEventListener('change', applyFilter);
-            resetBtn.addEventListener('click', () => {
-                searchInput.value = '';
-                categorySelect.value = '';
-                if (location.search) {
-                    location.href = location.pathname;
-                } else {
-                    applyFilter();
-                }
-            });
+            // Live schedule filter
+            const schedW = document.getElementById('schedWorkshopId');
+            const schedT = document.getElementById('schedTrainerId');
+            const resetSched = document.getElementById('resetScheduleFilter');
+            const schedList = document.getElementById('scheduleList');
+            const schedEmpty = document.getElementById('scheduleEmpty');
+            const schedCount = document.getElementById('sessionsCount');
 
-            if (searchInput.value || categorySelect.value) {
-                resetBtn.hidden = false;
+            if (schedList) {
+                const rows = Array.from(schedList.querySelectorAll('.schedule-row'));
+
+                function applyScheduleFilter() {
+                    const wid = schedW.value;
+                    const tid = schedT.value;
+                    let visible = 0;
+
+                    for (const row of rows) {
+                        const show = (!wid || row.dataset.workshopId === wid)
+                                  && (!tid || row.dataset.trainerId === tid);
+                        row.hidden = !show;
+                        if (show) visible++;
+                    }
+
+                    schedCount.textContent = String(visible);
+                    schedEmpty.hidden = visible > 0;
+                    resetSched.hidden = !wid && !tid;
+                }
+
+                schedW.addEventListener('change', applyScheduleFilter);
+                schedT.addEventListener('change', applyScheduleFilter);
+                resetSched.addEventListener('click', () => {
+                    schedW.value = '';
+                    schedT.value = '';
+                    applyScheduleFilter();
+                });
             }
         })();
     </script>

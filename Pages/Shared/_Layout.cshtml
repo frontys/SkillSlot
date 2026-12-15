@@ -6,7 +6,7 @@
     <title>@ViewData["Title"] — SkillSlot</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Unbounded:wght@500;700;800&family=UnifrakturMaguntia&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Syne:wght@700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
@@ -16,7 +16,6 @@
         <div class="nav-row">
             <div class="nav-left">
                 <a asp-page="/Index" class="brand">SkillSlot</a>
-                <span class="season-tag" title="Зимний сезон 2026">❄ WINTER '26</span>
             </div>
 
             <button type="button" class="nav-toggle" aria-label="Открыть меню" aria-expanded="false" onclick="const h=this.closest('.site-header');const o=h.classList.toggle('nav-open');this.setAttribute('aria-expanded', o);">
@@ -25,9 +24,7 @@
             </button>
 
             <nav class="nav-links" aria-label="Основная навигация">
-                <a asp-page="/Index">Главная</a>
                 <a asp-page="/Workshops/Index">Мастер-классы</a>
-                <a asp-page="/Sessions/Index">Расписание</a>
                 @if (User.Identity?.IsAuthenticated ?? false)
                 {
                     <a asp-page="/MyBookings/Index">Мои записи</a>
@@ -70,7 +67,7 @@
 
     <footer class="site-footer">
         <div class="footer-row">
-            <span class="footer-brand">SkillSlot · WINTER EDITION @DateTime.Now.Year</span>
+            <span class="footer-brand">SkillSlot &copy; @DateTime.Now.Year</span>
             <span>Время в расписании указано по Киеву (UTC+2)</span>
         </div>
     </footer>
@@ -86,14 +83,14 @@
             function resize() {
                 w = canvas.width = window.innerWidth;
                 h = canvas.height = window.innerHeight;
-                const count = Math.min(44, Math.max(18, Math.floor(w / 36)));
+                const count = Math.min(40, Math.max(16, Math.floor(w / 40)));
                 flakes = Array.from({ length: count }, () => ({
                     x: Math.random() * w,
                     y: Math.random() * h,
-                    r: 0.8 + Math.random() * 1.7,
-                    vy: 0.25 + Math.random() * 0.55,
-                    vx: (Math.random() - 0.5) * 0.35,
-                    a: 0.14 + Math.random() * 0.28
+                    r: 0.8 + Math.random() * 1.6,
+                    vy: 0.22 + Math.random() * 0.5,
+                    vx: (Math.random() - 0.5) * 0.3,
+                    a: 0.12 + Math.random() * 0.24
                 }));
             }
 
@@ -101,7 +98,7 @@
                 ctx.clearRect(0, 0, w, h);
                 for (const f of flakes) {
                     f.y += f.vy;
-                    f.x += f.vx + Math.sin(f.y * 0.008) * 0.18;
+                    f.x += f.vx + Math.sin(f.y * 0.008) * 0.16;
                     if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
                     if (f.x > w + 4) f.x = -4;
                     if (f.x < -4) f.x = w + 4;

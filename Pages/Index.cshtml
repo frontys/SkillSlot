@@ -23,7 +23,7 @@
             Живое расписание потоков, точный учёт мест на сервере и отмена записи не позднее чем за 2 часа до старта.
         </p>
         <div class="hero-actions">
-            <a asp-page="/Sessions/Index" class="btn btn-primary">Открыть расписание</a>
+            <a asp-page="/Workshops/Index" asp-route-tab="schedule" class="btn btn-primary">Открыть расписание</a>
             <a asp-page="/Workshops/Index" class="btn btn-outline">Каталог направлений</a>
         </div>
     </div>
@@ -100,7 +100,7 @@
             <span class="eyebrow">UPCOMING // @totalUpcoming SLOTS</span>
             <h2>Ближайшие занятия</h2>
         </div>
-        <a asp-page="/Sessions/Index" class="text-link">Полное расписание →</a>
+        <a asp-page="/Workshops/Index" asp-route-tab="schedule" class="text-link">Полное расписание →</a>
     </div>
 
     @if (!Model.UpcomingSessions.Any())

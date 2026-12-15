@@ -3,21 +3,83 @@
 @model SkillSlot.Pages.Workshops.DetailsModel
 @{
     ViewData["Title"] = Model.Workshop.Title;
+    var activeSessions = Model.UpcomingSessions.Where(s => s.Status == SessionStatus.Scheduled).ToList();
+    var totalSeatsLeft = activeSessions.Sum(s =>
+        Math.Max(0, s.Capacity - s.Bookings.Count(b => b.Status == BookingStatus.Active)));
+    var trainersList = activeSessions
+        .Select(s => s.Trainer.FullName)
+        .Distinct()
+        .ToList();
 }
 
 <section class="section-block">
-    <a asp-page="/Workshops/Index" class="back-link">Назад к каталогу</a>
+    <a asp-page="/Workshops/Index" class="back-link">← Назад к мастер-классам</a>
 
     <div class="detail-panel">
         <div class="detail-head">
             <span class="catalog-category">@Model.Workshop.Category.Name</span>
-            <span class="muted">Длительность: @Model.Workshop.DurationMinutes мин</span>
+            <span class="mono-tag">Длительность: @Model.Workshop.DurationMinutes мин</span>
         </div>
         <h1>@Model.Workshop.Title</h1>
         <p class="detail-description">@Model.Workshop.Description</p>
+
+        <div class="session-stats">
+            <div class="stat-item">
+                <span class="stat-label">Направление</span>
+                <strong>@Model.Workshop.Category.Name</strong>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Длительность</span>
+                <strong>@Model.Workshop.DurationMinutes мин</strong>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Ближайших потоков</span>
+                <strong>@activeSessions.Count</strong>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Свободных мест</span>
+                <strong>@totalSeatsLeft</strong>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Формат</span>
+                <strong>Очно в аудитории</strong>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Отмена записи</span>
+                <strong>За 2 часа до старта</strong>
+            </div>
+        </div>
+
+        <div class="course-info-grid">
+            <div class="course-info-box">
+                <span class="eyebrow">О формате занятия</span>
+                <ul>
+                    <li>Практический разбор темы с пошаговым выполнением заданий вместе с преподавателем.</li>
+                    <li>Ограниченная группа в аудитории — преподаватель успевает разобрать вопросы каждого участника.</li>
+                    @if (trainersList.Any())
+                    {
+                        <li>Ведущие ближайших потоков: @string.Join(", ", trainersList).</li>
+                    }
+                </ul>
+            </div>
+            <div class="course-info-box">
+                <span class="eyebrow">Правила записи</span>
+                <ul>
+                    <li>Один студент может иметь одну активную запись на конкретный сеанс.</li>
+                    <li>Количество свободных мест проверяется на сервере в транзакции — переполнение исключено.</li>
+                    <li>Если планы изменились, запись можно отменить в «Моих записях» не позднее чем за 2 часа до начала.</li>
+                </ul>
+            </div>
+        </div>
     </div>
 
-    <h2>Доступные сеансы</h2>
+    <div class="section-head">
+        <div>
+            <span class="eyebrow">SESSIONS</span>
+            <h2>Доступные сеансы</h2>
+        </div>
+        <span class="results-counter">@Model.UpcomingSessions.Count шт.</span>
+    </div>
 
     @if (!Model.UpcomingSessions.Any())
     {
@@ -31,7 +93,9 @@
             @foreach (var session in Model.UpcomingSessions)
             {
                 var bookedSeats = session.Bookings.Count(b => b.Status == BookingStatus.Active);
-                var availableSeats = Math.Max(0, session.Capacity - bookedSeats);
+                var availableSeats = session.Status == SessionStatus.Scheduled
+                    ? Math.Max(0, session.Capacity - bookedSeats)
+                    : 0;
                 var localStart = TimeHelper.ToLocal(session.StartsAtUtc);
                 var localEnd = TimeHelper.ToLocal(session.EndsAtUtc);
 
@@ -60,7 +124,7 @@
                             <span class="status-badge status-open">Открыт</span>
                         }
                     </div>
-                    <div>
+                    <div class="schedule-cta">
                         <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="btn btn-primary btn-sm">К сеансу</a>
                     </div>
                 </div>

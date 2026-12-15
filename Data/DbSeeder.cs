@@ -74,7 +74,7 @@ public static class DbSeeder
         {
             WorkshopCategoryId = programming.Id,
             Title = "Быстрый старт на Python",
-            Description = "Разберём базовые конструкции Python, работу со списками и напишем небольшой консольный проект с нуля.",
+            Description = "Практический интенсив для старта в Python: разберём переменные, условия, циклы, работу со списками и словарями, напишем функции и соберём рабочий консольный трекер задач с сохранением в файл. Подходит для новичков без опыта.",
             DurationMinutes = 90,
             IsPublished = true
         };
@@ -82,7 +82,7 @@ public static class DbSeeder
         {
             WorkshopCategoryId = programming.Id,
             Title = "Веб-приложения на ASP.NET Core",
-            Description = "Познакомимся с Razor Pages, маршрутизацией, валидацией форм и подключением SQLite через EF Core.",
+            Description = "Пошагово соберём полноценное веб-приложение на ASP.NET Core Razor Pages: настроим маршрутизацию, серверную валидацию форм, подключим SQLite через Entity Framework Core, разберём миграции и внедрение зависимостей (DI).",
             DurationMinutes = 120,
             IsPublished = true
         };
@@ -90,7 +90,7 @@ public static class DbSeeder
         {
             WorkshopCategoryId = design.Id,
             Title = "Прототип лендинга в Figma",
-            Description = "Создадим адаптивный макет страницы с компонентами, сеткой и базовым UI-китом за одно занятие.",
+            Description = "Спроектируем современный адаптивный лендинг в Figma с нуля: настроим модульную сетку, типографику, Auto Layout, соберём переиспользуемые компоненты и базовый UI-кит, готовый к передаче в разработку.",
             DurationMinutes = 90,
             IsPublished = true
         };
