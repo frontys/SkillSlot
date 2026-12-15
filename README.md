@@ -124,5 +124,5 @@ dotnet ef database update
 
 - `docs/ER_Diagram.png` и `docs/ER_Diagram.pdf` — ER-диаграмма базы данных
 - `docs/SkillSlot_Explanatory_Note.docx` — пояснительная записка (с таблицей тестирования `SS-T01`–`SS-T20` и скриншотами)
-- `docs/SkillSlot_Presentation.pptx` — презентация защиты (10 слайдов)
+- `docs/SkillSlot_Presentation.pptx` — презентация защиты (12 слайдов в стиле сайта)
 - `docs/screenshots/` — 8 скриншотов ключевых страниц приложения
