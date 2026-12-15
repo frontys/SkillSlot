@@ -60,7 +60,9 @@ public class DetailsModel : PageModel
         Session = session;
         SessionId = session.Id;
         BookedSeats = session.Bookings.Count(b => b.Status == BookingStatus.Active);
-        AvailableSeats = Math.Max(0, session.Capacity - BookedSeats);
+        AvailableSeats = session.Status == SessionStatus.Scheduled && session.StartsAtUtc > DateTime.UtcNow
+            ? Math.Max(0, session.Capacity - BookedSeats)
+            : 0;
 
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         AlreadyBooked = !string.IsNullOrEmpty(userId)

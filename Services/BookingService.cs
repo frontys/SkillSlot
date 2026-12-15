@@ -37,9 +37,14 @@ public class BookingService : IBookingService
                 return BookingResult.Failure("Сеанс не найден.");
             }
 
+            if (session.Status == SessionStatus.Cancelled)
+            {
+                return BookingResult.Failure("Сеанс отменён.");
+            }
+
             if (session.Status != SessionStatus.Scheduled)
             {
-                return BookingResult.Failure("Запись на отменённый или завершённый сеанс невозможна.");
+                return BookingResult.Failure("Сеанс уже завершён.");
             }
 
             var nowUtc = DateTime.UtcNow;
