@@ -7,10 +7,7 @@
 
 <section class="section-block">
     <div class="page-head">
-        <div>
-            <span class="eyebrow">SCHEDULE // 02</span>
-            <h1>Расписание сеансов</h1>
-        </div>
+        <h1>Расписание сеансов</h1>
         <span class="results-counter" id="sessionsCount">@Model.Sessions.Count шт.</span>
     </div>
 
@@ -109,12 +106,15 @@
                     const matchT = !tid || row.dataset.trainerId === tid;
                     const show = matchW && matchT;
                     row.hidden = !show;
+                    row.style.display = show ? '' : 'none';
                     if (show) visible++;
                 }
 
                 counter.textContent = `${visible} шт.`;
                 emptyBox.hidden = visible > 0;
+                emptyBox.style.display = visible > 0 ? 'none' : '';
                 resetBtn.hidden = !wid && !tid;
+                resetBtn.style.display = (!wid && !tid) ? 'none' : '';
 
                 const params = new URLSearchParams();
                 if (wid) params.set('workshopId', wid);

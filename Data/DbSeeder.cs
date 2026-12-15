@@ -32,115 +32,248 @@ public static class DbSeeder
         var programming = new WorkshopCategory
         {
             Name = "Программирование",
-            Description = "Практические занятия по C#, Python и веб-разработке."
+            Description = "Практические занятия по C#, Python, TypeScript и серверной разработке."
         };
         var design = new WorkshopCategory
         {
             Name = "Дизайн и UI",
-            Description = "Прототипирование интерфейсов, типографика и дизайн-системы."
+            Description = "Прототипирование интерфейсов, типографика, дизайн-системы и моушн."
         };
         var gameDev = new WorkshopCategory
         {
             Name = "Игры и 3D",
-            Description = "Основы игровых движков, логика сцен и 3D-моделирование."
+            Description = "Основы игровых движков, логика сцен, шейдеры и 3D-моделирование."
+        };
+        var dataAi = new WorkshopCategory
+        {
+            Name = "Данные и AI",
+            Description = "SQL-аналитика, машинное обучение, работа с LLM и автоматизация данных."
+        };
+        var security = new WorkshopCategory
+        {
+            Name = "Кибербезопасность",
+            Description = "Безопасность веб-приложений, сетей, аутентификации и анализ уязвимостей."
+        };
+        var mobile = new WorkshopCategory
+        {
+            Name = "Мобильная разработка",
+            Description = "Создание мобильных приложений под iOS и Android на современных стеках."
         };
 
-        dbContext.WorkshopCategories.AddRange(programming, design, gameDev);
+        dbContext.WorkshopCategories.AddRange(programming, design, gameDev, dataAi, security, mobile);
         await dbContext.SaveChangesAsync();
 
-        var trainer1 = new Trainer
-        {
-            FullName = "Александр Коваленко",
-            Specialization = "ASP.NET Core и базы данных",
-            IsActive = true
-        };
-        var trainer2 = new Trainer
-        {
-            FullName = "Мария Савченко",
-            Specialization = "UX/UI дизайн и Figma",
-            IsActive = true
-        };
-        var trainer3 = new Trainer
-        {
-            FullName = "Игорь Бондарь",
-            Specialization = "Python и автоматизация",
-            IsActive = true
-        };
+        var t1 = new Trainer { FullName = "Александр Коваленко", Specialization = "ASP.NET Core и базы данных", IsActive = true };
+        var t2 = new Trainer { FullName = "Мария Савченко", Specialization = "UX/UI дизайн и Figma", IsActive = true };
+        var t3 = new Trainer { FullName = "Игорь Бондарь", Specialization = "Python, автоматизация и AI", IsActive = true };
+        var t4 = new Trainer { FullName = "Елена Ткаченко", Specialization = "Frontend, React и TypeScript", IsActive = true };
+        var t5 = new Trainer { FullName = "Дмитрий Мельник", Specialization = "Unity, Blender и 3D-графика", IsActive = true };
+        var t6 = new Trainer { FullName = "Артём Кравченко", Specialization = "AppSec, сети и Linux", IsActive = true };
 
-        dbContext.Trainers.AddRange(trainer1, trainer2, trainer3);
+        dbContext.Trainers.AddRange(t1, t2, t3, t4, t5, t6);
         await dbContext.SaveChangesAsync();
 
-        var workshop1 = new Workshop
+        var workshops = new[]
         {
-            WorkshopCategoryId = programming.Id,
-            Title = "Быстрый старт на Python",
-            Description = "Практический интенсив для старта в Python: разберём переменные, условия, циклы, работу со списками и словарями, напишем функции и соберём рабочий консольный трекер задач с сохранением в файл. Подходит для новичков без опыта.",
-            DurationMinutes = 90,
-            IsPublished = true
-        };
-        var workshop2 = new Workshop
-        {
-            WorkshopCategoryId = programming.Id,
-            Title = "Веб-приложения на ASP.NET Core",
-            Description = "Пошагово соберём полноценное веб-приложение на ASP.NET Core Razor Pages: настроим маршрутизацию, серверную валидацию форм, подключим SQLite через Entity Framework Core, разберём миграции и внедрение зависимостей (DI).",
-            DurationMinutes = 120,
-            IsPublished = true
-        };
-        var workshop3 = new Workshop
-        {
-            WorkshopCategoryId = design.Id,
-            Title = "Прототип лендинга в Figma",
-            Description = "Спроектируем современный адаптивный лендинг в Figma с нуля: настроим модульную сетку, типографику, Auto Layout, соберём переиспользуемые компоненты и базовый UI-кит, готовый к передаче в разработку.",
-            DurationMinutes = 90,
-            IsPublished = true
-        };
-        var workshop4 = new Workshop
-        {
-            WorkshopCategoryId = gameDev.Id,
-            Title = "Черновик мастер-класса по 3D",
-            Description = "Неопубликованный мастер-класс для проверки скрытия черновиков в публичном каталоге.",
-            DurationMinutes = 60,
-            IsPublished = false
+            new Workshop
+            {
+                WorkshopCategoryId = programming.Id,
+                Title = "Быстрый старт на Python",
+                Description = "Практический интенсив для старта в Python: разберём переменные, условия, циклы, списки и словари, напишем функции и соберём консольный трекер задач с сохранением в файл. Применяется в автоматизации, бэкенде и аналитике.",
+                DurationMinutes = 90,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = programming.Id,
+                Title = "Веб-приложения на ASP.NET Core",
+                Description = "Соберём полноценное веб-приложение на ASP.NET Core Razor Pages: маршрутизация, валидация форм, SQLite через Entity Framework Core, миграции и Dependency Injection. Применяется в корпоративных порталах и SaaS-сервисах.",
+                DurationMinutes = 120,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = design.Id,
+                Title = "Прототип лендинга в Figma",
+                Description = "Спроектируем адаптивный лендинг в Figma с нуля: модульная сетка, типографика, Auto Layout, компоненты и базовый UI-кит для передачи в разработку. Применяется в продуктовом и веб-дизайне.",
+                DurationMinutes = 90,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = programming.Id,
+                Title = "REST API на C# и Minimal API",
+                Description = "Создадим быстрый HTTP API на .NET: маршруты, DTO, Swagger/OpenAPI, обработка ошибок и работа с SQLite. Применяется для мобильных бэкендов, микросервисов и интеграций.",
+                DurationMinutes = 120,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = programming.Id,
+                Title = "TypeScript и современный React",
+                Description = "Разберём строгую типизацию пропсов, кастомные хуки, работу с REST API и управление состоянием на примере интерактивной доски задач. Применяется в разработке SPA-интерфейсов.",
+                DurationMinutes = 120,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = programming.Id,
+                Title = "Git и командная разработка",
+                Description = "Освоим ветвление, Pull Request, разрешение merge-конфликтов, revert, rebase и код-ревью на реальном командном репозитории. Необходимо каждому разработчику в команде.",
+                DurationMinutes = 90,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = programming.Id,
+                Title = "Docker для разработчика",
+                Description = "Напишем Dockerfile и docker-compose.yml для веб-приложения и базы данных, разберём тома, сети и переменные окружения. Применяется для одинакового запуска проектов на любом сервере.",
+                DurationMinutes = 120,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = dataAi.Id,
+                Title = "SQL и проектирование баз данных",
+                Description = "Научимся проектировать нормализованные таблицы, первичные и внешние ключи, индексы, JOIN-запросы и транзакции. Применяется в любом бэкенде, аналитике и финтехе.",
+                DurationMinutes = 120,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = dataAi.Id,
+                Title = "Анализ данных в Python и Pandas",
+                Description = "Загрузим реальный датасет продаж, очистим пропуски, посчитаем метрики по группам и построим наглядные графики. Применяется в бизнес-аналитике, маркетинге и Data Science.",
+                DurationMinutes = 90,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = dataAi.Id,
+                Title = "Интеграция LLM и AI-агентов в веб",
+                Description = "Подключим языковую модель через API, настроим системные промпты, structured output и простой RAG-поиск по документам. Применяется в саппорт-ботах и умных ассистентах.",
+                DurationMinutes = 120,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = design.Id,
+                Title = "Дизайн-системы и токены в Figma",
+                Description = "Соберём масштабируемую систему переменных цвета, отступов и типографики, настроим светлую и тёмную темы и интерактивные состояния компонентов. Применяется в крупных цифровых продуктах.",
+                DurationMinutes = 120,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = design.Id,
+                Title = "Адаптивная вёрстка CSS Grid и Flexbox",
+                Description = "Сверстаем сложную редакционную сетку без фреймворков: резиновые колонки, clamp-типографика, мобильная навигация и доступность. Применяется во всех веб-проектах.",
+                DurationMinutes = 90,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = design.Id,
+                Title = "Микроанимации интерфейсов в CSS",
+                Description = "Разберём кривые ускорения, плавные переходы, состояния загрузки и prefers-reduced-motion без потери производительности. Применяется для оживления сайтов и веб-приложений.",
+                DurationMinutes = 60,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = gameDev.Id,
+                Title = "Первая 2D-игра на Unity и C#",
+                Description = "Создадим 2D-платформер с физикой, управлением персонажем, сбором предметов, счётчиком очков и экраном завершения. Применяется в инди-геймдеве и прототипировании игр.",
+                DurationMinutes = 150,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = gameDev.Id,
+                Title = "3D-моделирование объектов в Blender",
+                Description = "Освоим полигональное моделирование, модификаторы, базовые материалы и постановку студийного света на примере стилизованной сцены. Применяется в играх, моушн-дизайне и визуализации.",
+                DurationMinutes = 120,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = gameDev.Id,
+                Title = "Освещение и материалы в 3D-сценах",
+                Description = "Настроим PBR-материалы, HDRI-освещение, объёмный туман и рендер-композицию для атмосферной картинки. Применяется в архитектурной и игровой визуализации.",
+                DurationMinutes = 90,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = security.Id,
+                Title = "Основы веб-безопасности (OWASP Top 10)",
+                Description = "На учебном стенде разберём SQL-инъекции, XSS, CSRF и IDOR, а затем закроем каждую уязвимость на уровне кода ASP.NET Core. Применяется в аудите и безопасной разработке.",
+                DurationMinutes = 120,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = security.Id,
+                Title = "Linux, терминал и базовый DevOps",
+                Description = "Поработаем с правами доступа, systemd-сервисами, SSH-ключами, nginx reverse proxy и логами на виртуальной машине Linux. Применяется при деплое и администрировании серверов.",
+                DurationMinutes = 90,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = mobile.Id,
+                Title = "Мобильное приложение на Flutter",
+                Description = "Соберём кроссплатформенный экран каталога и детальной карточки на Dart и Flutter с навигацией и адаптивными виджетами. Применяется для быстрой разработки под iOS и Android.",
+                DurationMinutes = 120,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = mobile.Id,
+                Title = "Основы Telegram-ботов на Python",
+                Description = "Напишем интерактивного Telegram-бота на aiogram с кнопками, состояниями FSM и хранением заявок в SQLite. Применяется для автоматизации записи, уведомлений и мини-сервисов.",
+                DurationMinutes = 90,
+                IsPublished = true
+            },
+            new Workshop
+            {
+                WorkshopCategoryId = gameDev.Id,
+                Title = "Черновик мастер-класса по 3D",
+                Description = "Неопубликованный мастер-класс для проверки скрытия черновиков в публичном каталоге.",
+                DurationMinutes = 60,
+                IsPublished = false
+            }
         };
 
-        dbContext.Workshops.AddRange(workshop1, workshop2, workshop3, workshop4);
+        dbContext.Workshops.AddRange(workshops);
         await dbContext.SaveChangesAsync();
 
         var baseUtc = DateTime.UtcNow.Date.AddDays(2).AddHours(14);
-
-        var sessions = new[]
+        var trainers = new[] { t3, t1, t2, t1, t4, t6, t6, t1, t3, t3, t2, t4, t2, t5, t5, t5, t6, t6, t4, t3 };
+        var rooms = new[]
         {
-            new WorkshopSession
-            {
-                WorkshopId = workshop1.Id,
-                TrainerId = trainer3.Id,
-                StartsAtUtc = baseUtc,
-                EndsAtUtc = baseUtc.AddMinutes(workshop1.DurationMinutes),
-                Capacity = 15,
-                RoomName = "Ауд. 204",
-                Status = SessionStatus.Scheduled
-            },
-            new WorkshopSession
-            {
-                WorkshopId = workshop2.Id,
-                TrainerId = trainer1.Id,
-                StartsAtUtc = baseUtc.AddDays(1),
-                EndsAtUtc = baseUtc.AddDays(1).AddMinutes(workshop2.DurationMinutes),
-                Capacity = 12,
-                RoomName = "Лаб. 310",
-                Status = SessionStatus.Scheduled
-            },
-            new WorkshopSession
-            {
-                WorkshopId = workshop3.Id,
-                TrainerId = trainer2.Id,
-                StartsAtUtc = baseUtc.AddDays(2).AddHours(2),
-                EndsAtUtc = baseUtc.AddDays(2).AddHours(2).AddMinutes(workshop3.DurationMinutes),
-                Capacity = 10,
-                RoomName = "Ауд. 108",
-                Status = SessionStatus.Scheduled
-            }
+            "Ауд. 204", "Лаб. 310", "Ауд. 108", "Лаб. 312", "Ауд. 205",
+            "Ауд. 104", "Лаб. 310", "Ауд. 204", "Лаб. 208", "Лаб. 312",
+            "Ауд. 108", "Ауд. 205", "Ауд. 108", "Лаб. 401", "Лаб. 401",
+            "Лаб. 402", "Лаб. 315", "Лаб. 315", "Ауд. 205", "Ауд. 204"
         };
+        var capacities = new[] { 15, 12, 10, 14, 16, 18, 12, 14, 15, 12, 10, 16, 12, 14, 10, 10, 12, 14, 15, 16 };
+
+        var sessions = new List<WorkshopSession>();
+        for (var i = 0; i < 20; i++)
+        {
+            var start = baseUtc.AddDays(i / 2).AddHours((i % 2) * 3);
+            sessions.Add(new WorkshopSession
+            {
+                WorkshopId = workshops[i].Id,
+                TrainerId = trainers[i].Id,
+                StartsAtUtc = start,
+                EndsAtUtc = start.AddMinutes(workshops[i].DurationMinutes),
+                Capacity = capacities[i],
+                RoomName = rooms[i],
+                Status = SessionStatus.Scheduled
+            });
+        }
 
         dbContext.WorkshopSessions.AddRange(sessions);
         await dbContext.SaveChangesAsync();

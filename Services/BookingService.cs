@@ -25,6 +25,12 @@ public class BookingService : IBookingService
             return BookingResult.Failure("Пользователь не авторизован.");
         }
 
+        var userExists = await _dbContext.Users.AnyAsync(u => u.Id == userId);
+        if (!userExists)
+        {
+            return BookingResult.Failure("Учётная запись не найдена. Выйдите и войдите в аккаунт повторно.");
+        }
+
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
         try

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using SkillSlot.Interfaces;
@@ -11,11 +12,19 @@ public class DetailsModel : PageModel
 {
     private readonly ISessionService _sessionService;
     private readonly IBookingService _bookingService;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
 
-    public DetailsModel(ISessionService sessionService, IBookingService bookingService)
+    public DetailsModel(
+        ISessionService sessionService,
+        IBookingService bookingService,
+        UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager)
     {
         _sessionService = sessionService;
         _bookingService = bookingService;
+        _userManager = userManager;
+        _signInManager = signInManager;
     }
 
     public WorkshopSession Session { get; private set; } = null!;
@@ -41,6 +50,14 @@ public class DetailsModel : PageModel
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(userId))
         {
+            return RedirectToPage("/Account/Login", new { returnUrl = $"/Sessions/Details/{id}" });
+        }
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+        {
+            await _signInManager.SignOutAsync();
+            TempData["ErrorMessage"] = "Сессия устарела. Войдите в аккаунт или зарегистрируйтесь заново.";
             return RedirectToPage("/Account/Login", new { returnUrl = $"/Sessions/Details/{id}" });
         }
 

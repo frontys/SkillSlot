@@ -7,24 +7,21 @@
     var totalUpcoming = Model.UpcomingSessions.Count;
     var totalAvailableSeats = Model.UpcomingSessions.Sum(s =>
         Math.Max(0, s.Capacity - s.Bookings.Count(b => b.Status == BookingStatus.Active)));
+    var previewSessions = Model.UpcomingSessions.Take(6).ToList();
 }
 
 <section class="editorial-hero">
     <div class="editorial-left">
-        <div class="editorial-meta">
-            <span>SKILLSLOT // WINTER SCHEDULE</span>
-            <span>KYIV UTC+2</span>
-        </div>
         <h1 class="display-title">
             <span class="font-scratch">SKILLSLOT</span>
-            <span class="title-sub">Онлайн-запись на мастер-классы</span>
+            <span class="title-sub">Практическая студия IT и дизайна</span>
         </h1>
         <p class="editorial-lead">
-            Живое расписание потоков, точный учёт мест на сервере и отмена записи не позднее чем за 2 часа до старта.
+            SkillSlot — это образовательная площадка очных мастер-классов от практикующих разработчиков, дизайнеров и инженеров безопасности. Мы проводим короткие прикладные интенсивы в небольших группах до 18 человек: без воды, с разбором реальных кейсов и готовым мини-проектом в конце каждого занятия.
         </p>
         <div class="hero-actions">
-            <a asp-page="/Workshops/Index" asp-route-tab="schedule" class="btn btn-primary">Открыть расписание</a>
-            <a asp-page="/Workshops/Index" class="btn btn-outline">Каталог направлений</a>
+            <a asp-page="/Workshops/Index" class="btn btn-primary">Выбрать мастер-класс</a>
+            <a asp-page="/Workshops/Index" asp-route-tab="schedule" class="btn btn-outline">Смотреть расписание</a>
         </div>
     </div>
 
@@ -38,7 +35,7 @@
 
             <div class="next-slot-panel">
                 <div class="panel-bar">
-                    <span class="mono-tag">NEXT SLOT</span>
+                    <span class="mono-tag">Ближайший поток</span>
                     @if (nextAvailable == 0)
                     {
                         <span class="status-badge status-full">Мест нет</span>
@@ -96,14 +93,11 @@
 
 <section class="section-block">
     <div class="section-head">
-        <div>
-            <span class="eyebrow">UPCOMING // @totalUpcoming SLOTS</span>
-            <h2>Ближайшие занятия</h2>
-        </div>
-        <a asp-page="/Workshops/Index" asp-route-tab="schedule" class="text-link">Полное расписание →</a>
+        <h2>Ближайшие занятия</h2>
+        <a asp-page="/Workshops/Index" asp-route-tab="schedule" class="text-link">Все сеансы (@totalUpcoming) →</a>
     </div>
 
-    @if (!Model.UpcomingSessions.Any())
+    @if (!previewSessions.Any())
     {
         <div class="empty-box">
             <p>Пока нет запланированных сеансов.</p>
@@ -112,7 +106,7 @@
     else
     {
         <div class="schedule-list">
-            @foreach (var session in Model.UpcomingSessions)
+            @foreach (var session in previewSessions)
             {
                 var bookedSeats = session.Bookings.Count(b => b.Status == BookingStatus.Active);
                 var availableSeats = Math.Max(0, session.Capacity - bookedSeats);

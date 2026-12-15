@@ -8,10 +8,7 @@
 
 <section class="section-block">
     <div class="page-head">
-        <div>
-            <span class="eyebrow">WORKSHOPS &amp; SCHEDULE</span>
-            <h1>Мастер-классы</h1>
-        </div>
+        <h1>Мастер-классы</h1>
         <div class="tab-switch" role="tablist" aria-label="Режим просмотра">
             <button type="button" class="tab-btn @(!isScheduleTab ? "active" : "")" data-tab="catalog" role="tab" aria-selected="@(!isScheduleTab ? "true" : "false")">
                 Каталог тем <span class="tab-count" id="workshopsCount">@Model.Workshops.Count</span>
@@ -155,8 +152,17 @@
                 'фигма': 'figma',
                 'асп': 'asp.net',
                 'сишарп': 'c#',
-                'дизайн': 'дизайн',
-                'веб': 'веб'
+                'докер': 'docker',
+                'гит': 'git',
+                'реакт': 'react',
+                'флаттер': 'flutter',
+                'юнити': 'unity',
+                'блендер': 'blender',
+                'линукс': 'linux',
+                'телеграм': 'telegram',
+                'пандас': 'pandas',
+                'тайпскрипт': 'typescript',
+                'скуль': 'sql'
             };
 
             function normalizeQuery(raw) {
@@ -208,12 +214,15 @@
                         const matchQ = !raw || text.includes(raw) || text.includes(norm);
                         const show = matchCat && matchQ;
                         card.hidden = !show;
+                        card.style.display = show ? '' : 'none';
                         if (show) visible++;
                     }
 
                     counter.textContent = String(visible);
                     emptyBox.hidden = visible > 0;
+                    emptyBox.style.display = visible > 0 ? 'none' : '';
                     resetBtn.hidden = !raw && !cat;
+                    resetBtn.style.display = (!raw && !cat) ? 'none' : '';
                 }
 
                 searchInput.addEventListener('input', applyCatalogFilter);
@@ -253,12 +262,15 @@
                         const show = (!wid || row.dataset.workshopId === wid)
                                   && (!tid || row.dataset.trainerId === tid);
                         row.hidden = !show;
+                        row.style.display = show ? '' : 'none';
                         if (show) visible++;
                     }
 
                     schedCount.textContent = String(visible);
                     schedEmpty.hidden = visible > 0;
+                    schedEmpty.style.display = visible > 0 ? 'none' : '';
                     resetSched.hidden = !wid && !tid;
+                    resetSched.style.display = (!wid && !tid) ? 'none' : '';
                 }
 
                 schedW.addEventListener('change', applyScheduleFilter);
