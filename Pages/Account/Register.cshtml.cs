@@ -61,6 +61,14 @@ public class RegisterModel : PageModel
         }
 
         await _userManager.AddToRoleAsync(user, RoleNames.Student);
+
+        var configuredAdminEmail = Environment.GetEnvironmentVariable("ADMIN_EMAIL")?.Trim();
+        if (!string.IsNullOrWhiteSpace(configuredAdminEmail)
+            && string.Equals(email, configuredAdminEmail, StringComparison.OrdinalIgnoreCase))
+        {
+            await _userManager.AddToRoleAsync(user, RoleNames.Admin);
+        }
+
         await _signInManager.SignInAsync(user, isPersistent: false);
 
         TempData["SuccessMessage"] = "Регистрация прошла успешно. Добро пожаловать в SkillSlot!";

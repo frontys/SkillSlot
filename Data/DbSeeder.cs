@@ -14,6 +14,7 @@ public static class DbSeeder
         var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         await dbContext.Database.MigrateAsync();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
         string[] roles = [RoleNames.Student, RoleNames.Admin];
         foreach (var roleName in roles)
@@ -21,6 +22,42 @@ public static class DbSeeder
             if (!await roleManager.RoleExistsAsync(roleName))
             {
                 await roleManager.CreateAsync(new IdentityRole(roleName));
+            }
+        }
+
+        var adminEmail = Environment.GetEnvironmentVariable("ADMIN_EMAIL")?.Trim();
+        var adminPassword = Environment.GetEnvironmentVariable("ADMIN_PASSWORD");
+        var adminFullName = Environment.GetEnvironmentVariable("ADMIN_FULLNAME")?.Trim();
+
+        if (!string.IsNullOrWhiteSpace(adminEmail))
+        {
+            var adminUser = await userManager.FindByEmailAsync(adminEmail);
+            if (adminUser is null && !string.IsNullOrWhiteSpace(adminPassword))
+            {
+                adminUser = new ApplicationUser
+                {
+                    UserName = adminEmail,
+                    Email = adminEmail,
+                    FullName = string.IsNullOrWhiteSpace(adminFullName) ? "Администратор" : adminFullName,
+                    CreatedAtUtc = DateTime.UtcNow
+                };
+                var created = await userManager.CreateAsync(adminUser, adminPassword);
+                if (!created.Succeeded)
+                {
+                    adminUser = null;
+                }
+            }
+
+            if (adminUser is not null)
+            {
+                if (!await userManager.IsInRoleAsync(adminUser, RoleNames.Student))
+                {
+                    await userManager.AddToRoleAsync(adminUser, RoleNames.Student);
+                }
+                if (!await userManager.IsInRoleAsync(adminUser, RoleNames.Admin))
+                {
+                    await userManager.AddToRoleAsync(adminUser, RoleNames.Admin);
+                }
             }
         }
 
