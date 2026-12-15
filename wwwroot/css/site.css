@@ -1,21 +1,29 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap");
+
 :root {
-    --paper: #f7f8f6;
-    --surface: #ffffff;
-    --ink: #12151c;
-    --muted: #5a6270;
-    --line: #dde1e8;
-    --accent: #0f6e5b;
-    --accent-hover: #0b5748;
-    --accent-soft: #e6f4f0;
-    --secondary: #eceff3;
-    --warn: #9a4d08;
-    --warn-soft: #fdf2e6;
-    --danger: #9e1c24;
-    --danger-soft: #fbecee;
-    --info: #1e429f;
-    --info-soft: #edf3ff;
-    --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
-    --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    color-scheme: dark;
+    --bg: #080b12;
+    --bg-deep: #05070c;
+    --paper: #080b12;
+    --surface: #10141e;
+    --surface-2: #151a26;
+    --ink: #f5f7fb;
+    --muted: #9199aa;
+    --line: rgba(255, 255, 255, 0.1);
+    --accent: #5b72ff;
+    --accent-hover: #788aff;
+    --purple: #a273ff;
+    --success: #47d7a1;
+    --accent-soft: rgba(71, 215, 161, 0.14);
+    --secondary: #151a26;
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.14);
+    --danger: #fb7185;
+    --danger-soft: rgba(251, 113, 133, 0.14);
+    --info: #788aff;
+    --info-soft: rgba(91, 114, 255, 0.16);
+    --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+    --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
 }
 
 * {
@@ -28,7 +36,10 @@ body {
     display: flex;
     flex-direction: column;
     font-family: var(--font-body);
-    background: var(--paper);
+    background:
+        radial-gradient(900px 480px at 15% -10%, rgba(91, 114, 255, 0.16), transparent 60%),
+        radial-gradient(700px 420px at 85% 0%, rgba(162, 115, 255, 0.12), transparent 55%),
+        var(--paper);
     color: var(--ink);
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
@@ -63,7 +74,11 @@ a:hover {
 }
 
 .site-header {
-    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(8, 11, 18, 0.82);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
 }
 
@@ -417,26 +432,26 @@ textarea:focus {
 
 .status-open {
     background: var(--accent-soft);
-    color: var(--accent);
-    border-color: #b7dfd4;
+    color: var(--success);
+    border-color: rgba(71, 215, 161, 0.35);
 }
 
 .status-full {
     background: var(--warn-soft);
     color: var(--warn);
-    border-color: #f2cf9e;
+    border-color: rgba(251, 191, 36, 0.35);
 }
 
 .status-cancelled {
     background: var(--danger-soft);
     color: var(--danger);
-    border-color: #f0bcc0;
+    border-color: rgba(251, 113, 133, 0.35);
 }
 
 .status-completed {
-    background: #eef0f4;
-    color: #4b5563;
-    border-color: #d1d5db;
+    background: var(--surface-2);
+    color: var(--muted);
+    border-color: var(--line);
 }
 
 .detail-panel {
@@ -525,8 +540,8 @@ textarea:focus {
 .validation-summary {
     color: var(--danger);
     background: var(--danger-soft);
-    border: 1px solid #f0bcc0;
-    border-radius: 4px;
+    border: 1px solid rgba(251, 113, 133, 0.35);
+    border-radius: 8px;
     padding: 10px 12px;
     margin-bottom: 16px;
     font-size: 0.9rem;
@@ -556,20 +571,20 @@ textarea:focus {
 
 .alert-success {
     background: var(--accent-soft);
-    color: var(--accent);
-    border-color: #b7dfd4;
+    color: var(--success);
+    border-color: rgba(71, 215, 161, 0.35);
 }
 
 .alert-error {
     background: var(--danger-soft);
     color: var(--danger);
-    border-color: #f0bcc0;
+    border-color: rgba(251, 113, 133, 0.35);
 }
 
 .alert-info {
     background: var(--info-soft);
     color: var(--info);
-    border-color: #c5d7fb;
+    border-color: rgba(91, 114, 255, 0.35);
 }
 
 .btn {
@@ -594,16 +609,18 @@ textarea:focus {
 }
 
 .btn-primary {
-    background: var(--accent);
+    background: linear-gradient(135deg, var(--accent), var(--purple));
     color: #ffffff;
+    box-shadow: 0 6px 20px rgba(91, 114, 255, 0.28);
 }
 
 .btn-primary:hover {
-    background: var(--accent-hover);
+    background: linear-gradient(135deg, var(--accent-hover), var(--purple));
 }
 
 .btn-secondary {
     background: var(--secondary);
+    border-color: var(--line);
     color: var(--ink);
 }
 
@@ -614,12 +631,14 @@ textarea:focus {
 }
 
 .btn-outline:hover {
-    border-color: var(--ink);
+    border-color: var(--accent-hover);
+    color: #ffffff;
 }
 
 .btn-disabled {
-    background: #e5e7eb;
-    color: #6b7280;
+    background: var(--surface-2);
+    color: var(--muted);
+    border-color: var(--line);
     cursor: not-allowed;
 }
 
