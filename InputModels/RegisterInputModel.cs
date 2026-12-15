@@ -15,7 +15,9 @@ public class RegisterInputModel
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Введите пароль.")]
-    [StringLength(100, MinimumLength = 6, ErrorMessage = "Пароль должен быть не короче 6 символов.")]
+    [StringLength(100, MinimumLength = 8, ErrorMessage = "Пароль должен быть не короче 8 символов.")]
+    [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$",
+        ErrorMessage = "Пароль должен содержать минимум 8 символов, заглавную и строчную буквы, цифру и спецсимвол.")]
     [DataType(DataType.Password)]
     [Display(Name = "Пароль")]
     public string Password { get; set; } = string.Empty;

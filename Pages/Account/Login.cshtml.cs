@@ -48,7 +48,13 @@ public class LoginModel : PageModel
             Email.Trim(),
             Password,
             RememberMe,
-            lockoutOnFailure: false);
+            lockoutOnFailure: true);
+
+        if (result.IsLockedOut)
+        {
+            ModelState.AddModelError(string.Empty, "Слишком много неудачных попыток входа. Попробуйте снова через 10 минут.");
+            return Page();
+        }
 
         if (!result.Succeeded)
         {
