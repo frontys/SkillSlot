@@ -1,11 +1,21 @@
 @page
+@using SkillSlot.Helpers
 @model SkillSlot.Pages.Admin.IndexModel
 @{
     ViewData["Title"] = "Панель организатора";
+    var maxWorkshopBookings = Math.Max(1, Model.Stats.TopWorkshops.Select(w => w.ActiveBookings).DefaultIfEmpty(0).Max());
+    var maxCategoryBookings = Math.Max(1, Model.Stats.CategoryStats.Select(c => c.ActiveBookingsCount).DefaultIfEmpty(0).Max());
+    var maxCategoryWorkshops = Math.Max(1, Model.Stats.CategoryStats.Select(c => c.WorkshopsCount).DefaultIfEmpty(0).Max());
 }
 
 <section class="section-block">
-    <h1>Панель организатора</h1>
+    <div class="page-head">
+        <h1>Панель организатора</h1>
+        <div class="admin-quick-actions">
+            <a asp-page="/Admin/Workshops/Create" class="btn btn-primary btn-sm">+ Мастер-класс</a>
+            <a asp-page="/Admin/Sessions/Create" class="btn btn-outline btn-sm">+ Сеанс</a>
+        </div>
+    </div>
 
     <div class="admin-nav">
         <a asp-page="/Admin/Categories/Index" class="btn btn-outline btn-sm">Категории</a>
@@ -15,30 +25,258 @@
         <a asp-page="/Admin/Bookings/Index" class="btn btn-outline btn-sm">Записи</a>
     </div>
 
-    <div class="session-stats">
+    <div class="admin-kpi-grid">
         <div class="stat-item">
-            <span class="stat-label">Всего мастер-классов</span>
-            <strong>@Model.Stats.TotalWorkshopsCount</strong>
+            <span class="stat-label">Пользователей</span>
+            <strong>@Model.Stats.TotalUsersCount</strong>
         </div>
         <div class="stat-item">
-            <span class="stat-label">Опубликовано</span>
-            <strong>@Model.Stats.PublishedWorkshopsCount</strong>
+            <span class="stat-label">Активных записей</span>
+            <strong>@Model.Stats.ActiveBookingsCount</strong>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Заполняемость</span>
+            <strong>@Model.Stats.AverageOccupancyPercent%</strong>
         </div>
         <div class="stat-item">
             <span class="stat-label">Предстоящих сеансов</span>
             <strong>@Model.Stats.UpcomingSessionsCount</strong>
         </div>
         <div class="stat-item">
-            <span class="stat-label">Отменённых сеансов</span>
-            <strong>@Model.Stats.CancelledSessionsCount</strong>
+            <span class="stat-label">Опубликовано курсов</span>
+            <strong>@Model.Stats.PublishedWorkshopsCount / @Model.Stats.TotalWorkshopsCount</strong>
         </div>
         <div class="stat-item">
             <span class="stat-label">Активных ведущих</span>
-            <strong>@Model.Stats.ActiveTrainersCount</strong>
+            <strong>@Model.Stats.ActiveTrainersCount / @Model.Stats.TotalTrainersCount</strong>
         </div>
         <div class="stat-item">
-            <span class="stat-label">Активных записей</span>
-            <strong>@Model.Stats.ActiveBookingsCount</strong>
+            <span class="stat-label">Отменённых записей</span>
+            <strong>@Model.Stats.CancelledBookingsCount</strong>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Отменённых сеансов</span>
+            <strong>@Model.Stats.CancelledSessionsCount</strong>
         </div>
     </div>
+
+    <div class="admin-charts-grid">
+        <div class="chart-card">
+            <div class="chart-head">
+                <h2>Популярные курсы</h2>
+                <span class="mono-tag">По активным записям</span>
+            </div>
+            @if (!Model.Stats.TopWorkshops.Any())
+            {
+                <p class="muted">Опубликованных курсов пока нет.</p>
+            }
+            else
+            {
+                <div class="bar-list">
+                    @foreach (var item in Model.Stats.TopWorkshops)
+                    {
+                        var widthPct = item.ActiveBookings > 0
+                            ? Math.Max(8, (int)Math.Round(item.ActiveBookings * 100.0 / maxWorkshopBookings))
+                            : 0;
+                        <div class="bar-item">
+                            <div class="bar-label-row">
+                                <a asp-page="/Workshops/Details" asp-route-id="@item.WorkshopId" class="bar-title">@item.Title</a>
+                                <span class="mono-tag">@item.ActiveBookings зап.</span>
+                            </div>
+                            <div class="bar-track">
+                                <div class="bar-fill" style="width: @widthPct%"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-head">
+                <h2>Направления</h2>
+                <span class="mono-tag">Курсы и записи</span>
+            </div>
+            @if (!Model.Stats.CategoryStats.Any())
+            {
+                <p class="muted">Категорий пока нет.</p>
+            }
+            else
+            {
+                <div class="bar-list">
+                    @foreach (var cat in Model.Stats.CategoryStats)
+                    {
+                        var useBookings = Model.Stats.ActiveBookingsCount > 0;
+                        var widthPct = useBookings
+                            ? (cat.ActiveBookingsCount > 0 ? Math.Max(8, (int)Math.Round(cat.ActiveBookingsCount * 100.0 / maxCategoryBookings)) : 0)
+                            : Math.Max(8, (int)Math.Round(cat.WorkshopsCount * 100.0 / maxCategoryWorkshops));
+                        <div class="bar-item">
+                            <div class="bar-label-row">
+                                <span class="bar-title">@cat.CategoryName</span>
+                                <span class="mono-tag">@cat.WorkshopsCount курсов · @cat.ActiveBookingsCount зап.</span>
+                            </div>
+                            <div class="bar-track">
+                                <div class="bar-fill bar-fill-frost" style="width: @widthPct%"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="admin-charts-grid">
+        <div class="chart-card">
+            <div class="chart-head">
+                <h2>Заполняемость ближайших сеансов</h2>
+                <a asp-page="/Admin/Sessions/Index" class="text-link">Все сеансы →</a>
+            </div>
+            @if (!Model.Stats.UpcomingOccupancy.Any())
+            {
+                <p class="muted">Ближайших сеансов нет.</p>
+            }
+            else
+            {
+                <div class="bar-list">
+                    @foreach (var ses in Model.Stats.UpcomingOccupancy)
+                    {
+                        var localStart = TimeHelper.ToLocal(ses.StartsAtUtc);
+                        <div class="bar-item">
+                            <div class="bar-label-row">
+                                <span class="bar-title">@ses.WorkshopTitle <span class="muted">(@localStart.ToString("dd.MM HH:mm") · @ses.RoomName)</span></span>
+                                <span class="mono-tag">@ses.BookedSeats / @ses.Capacity (@ses.OccupancyPercent%)</span>
+                            </div>
+                            <div class="bar-track">
+                                <div class="bar-fill @(ses.OccupancyPercent >= 90 ? "bar-fill-warn" : "")" style="width: @ses.OccupancyPercent%"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-head">
+                <h2>Последние записи</h2>
+                <a asp-page="/Admin/Bookings/Index" class="text-link">Все записи →</a>
+            </div>
+            @if (!Model.Stats.RecentBookings.Any())
+            {
+                <p class="muted">Записей пока нет.</p>
+            }
+            else
+            {
+                <div class="recent-list">
+                    @foreach (var b in Model.Stats.RecentBookings)
+                    {
+                        var createdLocal = TimeHelper.ToLocal(b.CreatedAtUtc);
+                        <div class="recent-row">
+                            <div class="recent-main">
+                                <strong>@b.UserFullName</strong>
+                                <span class="muted">@b.WorkshopTitle</span>
+                            </div>
+                            <div class="recent-right">
+                                <span class="mono-tag">@createdLocal.ToString("dd.MM HH:mm")</span>
+                                @if (b.IsCancelled)
+                                {
+                                    <span class="status-badge status-completed">Отменена</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-open">Активна</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="section-head">
+        <h2>Пользователи (@Model.Stats.TotalUsersCount)</h2>
+        <div class="admin-user-search">
+            <input id="adminUserSearch" type="text" placeholder="Поиск по имени, email или курсу..." autocomplete="off" />
+        </div>
+    </div>
+
+    @if (!Model.Stats.Users.Any())
+    {
+        <div class="empty-box">
+            <p>Зарегистрированных пользователей пока нет.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="simple-table" id="adminUsersTable">
+                <thead>
+                    <tr>
+                        <th>Имя</th>
+                        <th>Email</th>
+                        <th>Роль</th>
+                        <th>Регистрация</th>
+                        <th>Активных / Отмен</th>
+                        <th>На какие курсы записан</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Stats.Users)
+                    {
+                        var regLocal = TimeHelper.ToLocal(user.CreatedAtUtc);
+                        var coursesText = user.ActiveWorkshopTitles.Any()
+                            ? string.Join(", ", user.ActiveWorkshopTitles)
+                            : "Нет активных записей";
+                        var searchBlob = $"{user.FullName} {user.Email} {coursesText} {string.Join(" ", user.Roles)}".ToLowerInvariant();
+                        <tr data-user-search="@searchBlob">
+                            <td><strong>@user.FullName</strong></td>
+                            <td class="muted">@user.Email</td>
+                            <td>
+                                @foreach (var role in user.Roles)
+                                {
+                                    <span class="status-badge @(role == "Admin" ? "status-full" : "status-open")">@role</span>
+                                }
+                            </td>
+                            <td class="mono-tag">@regLocal.ToString("dd.MM.yyyy")</td>
+                            <td class="mono-tag">@user.ActiveBookingsCount / @user.CancelledBookingsCount</td>
+                            <td>
+                                @if (user.ActiveWorkshopTitles.Any())
+                                {
+                                    <div class="user-courses-list">
+                                        @foreach (var title in user.ActiveWorkshopTitles)
+                                        {
+                                            <span class="catalog-category">@title</span>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="muted">Нет активных записей</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
 </section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const input = document.getElementById('adminUserSearch');
+            const table = document.getElementById('adminUsersTable');
+            if (!input || !table) return;
+            const rows = Array.from(table.querySelectorAll('tbody tr'));
+            input.addEventListener('input', () => {
+                const q = (input.value || '').trim().toLowerCase();
+                for (const row of rows) {
+                    const show = !q || (row.dataset.userSearch || '').includes(q);
+                    row.hidden = !show;
+                    row.style.display = show ? '' : 'none';
+                }
+            });
+        })();
+    </script>
+}
