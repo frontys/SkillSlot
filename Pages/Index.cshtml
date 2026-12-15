@@ -46,7 +46,7 @@
                     }
                 </div>
                 <h2 class="next-slot-title">
-                    <a asp-page="/Sessions/Details" asp-route-id="@nextSession.Id">@nextSession.Workshop.Title</a>
+                    <a asp-page="/Workshops/Details" asp-route-id="@nextSession.WorkshopId">@nextSession.Workshop.Title</a>
                 </h2>
                 <p class="next-slot-desc">@nextSession.Workshop.Description</p>
                 <div class="next-slot-specs">
@@ -68,8 +68,7 @@
                     </div>
                 </div>
                 <div class="next-slot-actions">
-                    <a asp-page="/Sessions/Details" asp-route-id="@nextSession.Id" class="btn btn-primary btn-sm">Записаться →</a>
-                    <a asp-page="/Workshops/Details" asp-route-id="@nextSession.WorkshopId" class="btn btn-ghost btn-sm">О теме</a>
+                    <a asp-page="/Workshops/Details" asp-route-id="@nextSession.WorkshopId" class="btn btn-primary btn-sm">Подробнее и запись →</a>
                 </div>
             </div>
         }
@@ -119,7 +118,7 @@
                         <span class="schedule-time">@localStart.ToString("HH:mm")–@localEnd.ToString("HH:mm")</span>
                     </div>
                     <div class="schedule-main">
-                        <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="schedule-title">@session.Workshop.Title</a>
+                        <a asp-page="/Workshops/Details" asp-route-id="@session.WorkshopId" class="schedule-title">@session.Workshop.Title</a>
                         <span class="schedule-trainer">@session.Trainer.FullName</span>
                     </div>
                     <div class="schedule-room">@session.RoomName</div>
@@ -135,7 +134,7 @@
                         }
                     </div>
                     <div class="schedule-cta">
-                        <a asp-page="/Sessions/Details" asp-route-id="@session.Id" class="btn btn-outline btn-sm">Открыть</a>
+                        <a asp-page="/Workshops/Details" asp-route-id="@session.WorkshopId" class="btn btn-outline btn-sm">Подробнее</a>
                     </div>
                 </div>
             }
