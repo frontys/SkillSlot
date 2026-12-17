@@ -25,11 +25,13 @@ public static class DbSeeder
             }
         }
 
-        var adminEmail = Environment.GetEnvironmentVariable("ADMIN_EMAIL")?.Trim();
+        var adminEmailsRaw = Environment.GetEnvironmentVariable("ADMIN_EMAIL") ?? string.Empty;
+        var adminEmails = adminEmailsRaw
+            .Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var adminPassword = Environment.GetEnvironmentVariable("ADMIN_PASSWORD");
         var adminFullName = Environment.GetEnvironmentVariable("ADMIN_FULLNAME")?.Trim();
 
-        if (!string.IsNullOrWhiteSpace(adminEmail))
+        foreach (var adminEmail in adminEmails)
         {
             var adminUser = await userManager.FindByEmailAsync(adminEmail);
             if (adminUser is null && !string.IsNullOrWhiteSpace(adminPassword))
@@ -38,7 +40,7 @@ public static class DbSeeder
                 {
                     UserName = adminEmail,
                     Email = adminEmail,
-                    FullName = string.IsNullOrWhiteSpace(adminFullName) ? "Администратор" : adminFullName,
+                    FullName = string.IsNullOrWhiteSpace(adminFullName) ? adminEmail.Split('@')[0] : adminFullName,
                     CreatedAtUtc = DateTime.UtcNow
                 };
                 var created = await userManager.CreateAsync(adminUser, adminPassword);

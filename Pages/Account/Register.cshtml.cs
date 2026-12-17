@@ -62,9 +62,9 @@ public class RegisterModel : PageModel
 
         await _userManager.AddToRoleAsync(user, RoleNames.Student);
 
-        var configuredAdminEmail = Environment.GetEnvironmentVariable("ADMIN_EMAIL")?.Trim();
-        if (!string.IsNullOrWhiteSpace(configuredAdminEmail)
-            && string.Equals(email, configuredAdminEmail, StringComparison.OrdinalIgnoreCase))
+        var configuredAdminEmails = (Environment.GetEnvironmentVariable("ADMIN_EMAIL") ?? string.Empty)
+            .Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (configuredAdminEmails.Any(e => string.Equals(email, e, StringComparison.OrdinalIgnoreCase)))
         {
             await _userManager.AddToRoleAsync(user, RoleNames.Admin);
         }

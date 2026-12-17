@@ -218,6 +218,7 @@
                         <th>Регистрация</th>
                         <th>Активных / Отмен</th>
                         <th>На какие курсы записан</th>
+                        <th>Права</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -254,10 +255,26 @@
                                     <span class="muted">Нет активных записей</span>
                                 }
                             </td>
+                            <td class="actions-cell">
+                                @if (user.UserId != Model.CurrentUserId)
+                                {
+                                    var isAdmin = user.Roles.Contains("Admin");
+                                    <form method="post" asp-page-handler="ToggleAdmin" class="inline-form">
+                                        <input type="hidden" name="userId" value="@user.UserId" />
+                                        <button type="submit" class="btn btn-outline btn-sm">
+                                            @(isAdmin ? "Снять Admin" : "Выдать Admin")
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="muted">Вы</span>
+                                }
+                            </td>
                         </tr>
                     }
                     <tr id="adminUsersEmpty" hidden>
-                        <td colspan="6" class="muted" style="text-align: center; padding: 20px;">Пользователи по запросу не найдены.</td>
+                        <td colspan="7" class="muted" style="text-align: center; padding: 20px;">Пользователи по запросу не найдены.</td>
                     </tr>
                 </tbody>
             </table>
